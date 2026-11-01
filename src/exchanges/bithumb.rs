@@ -246,13 +246,13 @@ impl RestAPI {
             let querystring =
                 json::urlencode_for_sign(body.as_object().ok_or(anyhowln!("invalid body"))?)?;
 
-            let query_hash = ring::digest::digest(&ring::digest::SHA256, querystring.as_bytes());
+            let query_hash = ring::digest::digest(&ring::digest::SHA512, querystring.as_bytes());
             let payload = json!({
                 "nonce" : nonce,
                 "timestamp": timestamp,
                 "access_key" : key.key.expose_secret().to_string(),
                 "query_hash" : hex::encode(query_hash.as_ref()),
-                "query_hash_alg" : "SHA256",
+                "query_hash_alg" : "SHA512",
             });
 
             (querystring, payload)
@@ -823,30 +823,42 @@ impl exchange::RestApiTrait for RestAPI {
     }
 }
 
+// v2 sends cumulative fills only on trade events; terminal events omit them.
+#[derive(Default)]
 struct OrderProceed {
-    pub order: Option<Order>,
-    pub excute_fund: Decimal,
-    pub excute_volume: Decimal,
-    pub fee: Decimal,
+    excute_fund: Decimal,
+    excute_volume: Decimal,
+    observed_volume: Decimal,
+    fee: Decimal,
+    trades: HashSet<String>,
 }
 
-impl OrderProceed {
-    pub fn new(order: Option<Order>) -> Self {
+const PRIVATE_WS_PATH: &str = "/v2/private";
+
+pub struct WebsocketItf {
+    proceeds: RwLock<HashMap<String, OrderProceed>>,
+    completed: moka::future::Cache<String, ()>,
+}
+
+impl Default for WebsocketItf {
+    fn default() -> Self {
         Self {
-            order: order,
-            excute_fund: Decimal::ZERO,
-            excute_volume: Decimal::ZERO,
-            fee: Decimal::ZERO,
+            proceeds: RwLock::new(HashMap::new()),
+            completed: moka::future::Cache::builder()
+                .max_capacity(2000)
+                .time_to_live(std::time::Duration::from_secs(86400))
+                .build(),
         }
     }
 }
 
-#[derive(Default)]
-pub struct WebsocketItf {
-    proceeds: RwLock<HashMap<String, OrderProceed>>,
-}
-
 impl WebsocketItf {
+    async fn reset_private_stream(&self) {
+        // A new connection cannot account for fills missed on the previous one.
+        // Leave reconciliation to Exchange::request_order_query.
+        self.proceeds.write().await.clear();
+    }
+
     async fn parse_private(
         &self,
         tp: &str,
@@ -884,134 +896,115 @@ impl WebsocketItf {
                 SubscribeResult::Balance(assets)
             }
             "myOrder" => {
-                let mut cached_orders = self.proceeds.write().await;
-                let oid = root["uid"].as_str().ok_or(anyhowln!("invalid uuid"))?;
-                let tiemstamp = root["tms"].as_i64().ok_or(anyhowln!("invalid timestamp"))?;
-                let state = match root["s"].as_str().ok_or(anyhowln!("invalid state"))? {
+                let oid = root["oid"].as_str().ok_or(anyhowln!("invalid order_id"))?;
+                if self.completed.contains_key(oid) {
+                    return Ok(SubscribeResult::None);
+                }
+                let symbol = root["cd"].as_str().ok_or(anyhowln!("invalid code"))?;
+                let market_id = MarketID::Spot(symbol.to_string());
+                let timestamp = root["tms"].as_i64().ok_or(anyhowln!("invalid timestamp"))?;
+                let time = Utc
+                    .timestamp_millis_opt(timestamp)
+                    .single()
+                    .ok_or(anyhowln!("invalid timestamp"))?;
+                let created = root["otms"]
+                    .as_i64()
+                    .ok_or(anyhowln!("invalid order_timestamp"))?;
+                let created = Utc
+                    .timestamp_millis_opt(created)
+                    .single()
+                    .ok_or(anyhowln!("invalid order_timestamp"))?;
+                let side = match root["sd"].as_str() {
+                    Some("buy") => OrderSide::Buy,
+                    Some("sell") => OrderSide::Sell,
+                    _ => return Err(anyhowln!("invalid side")),
+                };
+                // The shared Order model currently supports limit orders only.
+                if root["ot"].as_str() != Some("limit") {
+                    return Err(anyhowln!("unsupported bithumb order_type: {}", root["ot"]));
+                }
+                let price = float::to_decimal_with_json(&root["op"])?;
+                let amount = float::to_decimal_with_json(&root["oq"])?;
+                let event = root["s"].as_str().ok_or(anyhowln!("invalid state"))?;
+                let state = match event {
                     "wait" => OrderState::Opened,
-                    "done" => OrderState::Filled,
                     "trade" => OrderState::PartiallyFilled,
+                    "done" if root["ct"].as_str().is_some() => OrderState::Cancelled,
+                    "done" => OrderState::Filled,
                     "cancel" => OrderState::Cancelled,
                     _ => return Err(anyhowln!("unknown state")),
                 };
-
-                let proceed = cached_orders
-                    .entry(oid.to_string())
-                    .or_insert(OrderProceed::new(None));
-                let excuted_fund = float::to_decimal_with_json(&root["ef"])?;
-                let avg = if excuted_fund != Decimal::ZERO {
-                    proceed.excute_fund += excuted_fund;
-                    proceed.excute_volume += float::to_decimal_with_json(&root["ev"])?;
-                    proceed.fee += float::to_decimal_with_json(&root["pf"])?;
-                    proceed.excute_fund / proceed.excute_volume
-                } else if proceed.excute_volume != Decimal::ZERO {
+                let mut cached_orders = self.proceeds.write().await;
+                // Validate the entire trade before changing the cached totals.
+                let trade = if event == "trade" {
+                    Some((
+                        root["tid"].as_str().ok_or(anyhowln!("invalid trade_id"))?,
+                        float::to_decimal_with_json(&root["ea"])?,
+                        float::to_decimal_with_json(&root["eq"])?,
+                        float::to_decimal_with_json(&root["pf"])?,
+                        float::to_decimal_with_json(&root["tq"])?,
+                    ))
+                } else {
+                    None
+                };
+                let terminal = event == "done" || event == "cancel";
+                if terminal && !cached_orders.contains_key(oid) {
+                    // No stream history: do not overwrite the exchange cache with
+                    // a fabricated terminal zero. Its normal REST sync will recover it.
+                    return Ok(SubscribeResult::None);
+                }
+                let proceed = cached_orders.entry(oid.to_string()).or_default();
+                if let Some((tid, fund, volume, fee, quantity)) = trade {
+                    // ea/eq are cumulative; pf belongs to this individual trade.
+                    if proceed.trades.contains(tid) {
+                        return Ok(SubscribeResult::None);
+                    }
+                    proceed.trades.insert(tid.to_string());
+                    if volume >= proceed.excute_volume {
+                        proceed.excute_fund = fund;
+                        proceed.excute_volume = volume;
+                    }
+                    proceed.observed_volume += quantity;
+                    proceed.fee += fee;
+                }
+                if proceed.observed_volume != proceed.excute_volume
+                    || (state == OrderState::Filled && proceed.excute_volume != amount)
+                {
+                    // Some fills were not observed on this connection. Preserve
+                    // the synchronizable exchange cache instead of publishing partial fees.
+                    if terminal {
+                        cached_orders.remove(oid);
+                    }
+                    return Ok(SubscribeResult::None);
+                }
+                let avg = if proceed.excute_volume != Decimal::ZERO {
                     proceed.excute_fund / proceed.excute_volume
                 } else {
                     Decimal::ZERO
                 };
-
-                let symbol = root["cd"].as_str().ok_or(anyhowln!("invalid code"))?;
-                let market_id = MarketID::Spot(symbol.to_string());
-                let time = Utc.timestamp_millis_opt(tiemstamp).unwrap();
-                let mut order = if let Some(order) = proceed.order.as_mut() {
-                    order.ptime = PacketTime::from_sendtime(&time);
-                    order.state = state;
-                    order.avg = avg;
-                    order.proceed = CurrencyPair::new_base(proceed.excute_volume);
-                    order.fee = CurrencyPair::new_quote(proceed.fee);
-                    order.updated = time;
-                    order.detail = root.take();
-                    order.clone()
-                } else if state == OrderState::PartiallyFilled {
-                    // trade일 때, wait를 먼저 받지 않으면 데이터를 신뢰하지 못함.
-                    // 주문 즉시, 체결될 때 wait없이 trade먼저 받을 수 있음.
-                    return Ok(SubscribeResult::None);
-                } else {
-                    // cancel, done, wait
-                    let created = root["otms"]
-                        .as_i64()
-                        .ok_or(anyhowln!("invalid timestamp"))?;
-                    let side =
-                        if "BID" == root["ab"].as_str().ok_or(anyhowln!("invalid ask_bid"))? {
-                            OrderSide::Buy
-                        } else {
-                            OrderSide::Sell
-                        };
-
-                    let order = Order {
-                        ptime: PacketTime::from_sendtime(&time),
-                        updated: time,
-                        oid: oid.to_string(),
-                        cid: Default::default(),
-                        kind: OrderKind::Limit,
-                        price: float::to_decimal_with_json(&root["p"])?,
-                        amount: float::to_decimal_with_json(&root["v"])?,
-                        side: side,
-                        is_postonly: false,
-                        is_reduce: false,
-                        state: state.clone(),
-                        avg: avg,
-                        proceed: CurrencyPair::new_base(proceed.excute_volume),
-                        fee: CurrencyPair::new_quote(proceed.fee),
-                        created: Utc.timestamp_millis_opt(created).unwrap(),
-                        detail: root.take(),
-                    };
-                    order
+                let order = Order {
+                    ptime: PacketTime::from_sendtime(&time),
+                    updated: time,
+                    oid: oid.to_string(),
+                    cid: root["coid"].as_str().unwrap_or_default().to_string(),
+                    kind: OrderKind::Limit,
+                    price,
+                    amount,
+                    side,
+                    is_postonly: root["tif"].as_str() == Some("post_only"),
+                    is_reduce: false,
+                    state,
+                    avg,
+                    proceed: CurrencyPair::new_base(proceed.excute_volume),
+                    fee: CurrencyPair::new_quote(proceed.fee),
+                    created,
+                    detail: root.clone(),
                 };
-
-                let remained_volume = float::to_decimal_with_json(&order.detail["rv"])?;
-                match &order.state {
-                    OrderState::Opened => {
-                        proceed.order = Some(order.clone());
-                    }
-                    OrderState::Filled => {
-                        // done일 때, 특정 상황에서 remained_volume가 이상하게 나오는 문제로 인하여 별도 예외 처리리
-                        if order.proceed_real() != order.amount {
-                            if order.avg == Decimal::ZERO {
-                                cassry::error!(
-                                    "excute volume and avg are invaild: {} -> avg({}), proceed({})",
-                                    serde_json::to_string(&order)?,
-                                    order.price,
-                                    order.amount
-                                );
-                                order.avg = order.price;
-                            } else {
-                                cassry::error!(
-                                    "excute volume is invaild: {} -> proceed({})",
-                                    serde_json::to_string(&order)?,
-                                    order.amount
-                                );
-                            }
-                            order.proceed = CurrencyPair::new_base(order.amount);
-                        }
-                        cached_orders.remove(&order.oid.to_string());
-                    }
-                    OrderState::Cancelled => {
-                        // cancelled일 때, remained_volume는 매우 잘 나옴.
-                        if order.proceed_real() + remained_volume != order.amount {
-                            if order.avg == Decimal::ZERO {
-                                cassry::error!(
-                                    "excute volume and avg are invaild: {} -> avg({}), proceed({})",
-                                    serde_json::to_string(&order)?,
-                                    order.price,
-                                    order.amount - remained_volume
-                                );
-                                order.avg = order.price;
-                            } else {
-                                cassry::error!(
-                                    "excute volume is invaild: {} -> proceed({})",
-                                    serde_json::to_string(&order)?,
-                                    order.amount - remained_volume
-                                );
-                            }
-                            order.proceed = CurrencyPair::new_base(order.amount - remained_volume);
-                        }
-                        cached_orders.remove(&order.oid.to_string());
-                    }
-
-                    _ => {}
-                };
-
+                if terminal {
+                    cached_orders.remove(oid);
+                    drop(cached_orders);
+                    self.completed.insert(oid.to_string(), ()).await;
+                }
                 let mut os =
                     OrderSet::new(PacketTime::new(&time), MarketVal::Symbol(market_id.clone()));
                 os.insert_raw(order);
@@ -1247,11 +1240,28 @@ impl websocket::ExchangeSocketTrait for WebsocketItf {
     async fn parse_msg(
         &self,
         _ctx: &ExchangeContextPtr,
-        _socket: Websocket,
+        socket: Websocket,
         signal: &Signal,
     ) -> anyhow::Result<SubscribeResult> {
         let result = match signal {
-            Signal::Opened => SubscribeResult::Authorized(true),
+            Signal::Opened => {
+                if socket
+                    .get_connected_url()
+                    .is_some_and(|url| url.path().ends_with(PRIVATE_WS_PATH))
+                {
+                    self.reset_private_stream().await;
+                }
+                SubscribeResult::Authorized(true)
+            }
+            Signal::Closed => {
+                if socket
+                    .get_connected_url()
+                    .is_some_and(|url| url.path().ends_with(PRIVATE_WS_PATH))
+                {
+                    self.reset_private_stream().await;
+                }
+                SubscribeResult::None
+            }
             Signal::Received(data) => match data {
                 Message::Binary(data) => {
                     let text = String::from_utf8_lossy(data.as_slice()).to_string();
@@ -1282,7 +1292,7 @@ impl websocket::ExchangeSocketTrait for WebsocketItf {
         _request: &Option<(SubscribeType, serde_json::Value)>,
     ) -> anyhow::Result<ConnectParams> {
         let mut params = ctx.param.websocket.clone();
-        if group == "/v1/private" {
+        if group == PRIVATE_WS_PATH {
             let (_, jwt) = RestAPI::make_jwt(&ctx.param.key, &Default::default())?;
             params.add_path(group.trim_start_matches("/").split("/").collect::<Vec<_>>())?;
             params.header.insert(
@@ -1304,11 +1314,11 @@ impl websocket::ExchangeSocketTrait for WebsocketItf {
                 // 빗썸은 현물 거래만 지원하므로 포지션 없음
                 None
             }
-            SubscribeType::Balance => Some(("/v1/private".to_string(), "asset".to_string())),
+            SubscribeType::Balance => Some((PRIVATE_WS_PATH.to_string(), "asset".to_string())),
             SubscribeType::Order => {
                 let symbol = param.value["market"].as_str()?;
                 let key = format!("{}{}", param.ty.clone() as u32, symbol);
-                Some(("/v1/private".to_string(), key))
+                Some((PRIVATE_WS_PATH.to_string(), key))
             }
 
             SubscribeType::Orderbook | SubscribeType::PublicTrades => {
@@ -1323,5 +1333,237 @@ impl websocket::ExchangeSocketTrait for WebsocketItf {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn event(state: &str) -> Value {
+        json!({"ty":"myOrder", "cd":"KRW-BTC", "oid":"order-1", "coid":"client-1",
+            "sd":"buy", "ot":"limit", "s":state, "op":"100", "oq":"5",
+            "otms":1735689600000_i64, "tms":1735689600050_i64})
+    }
+
+    fn trade(id: &str, cumulative: &str, quantity: &str, funds: &str, fee: &str) -> Value {
+        let mut value = event("trade");
+        value["tid"] = json!(id);
+        value["eq"] = json!(cumulative);
+        value["tq"] = json!(quantity);
+        value["ea"] = json!(funds);
+        value["pf"] = json!(fee);
+        value
+    }
+
+    fn order(result: SubscribeResult) -> OrderPtr {
+        let SubscribeResult::Order(markets) = result else {
+            panic!("expected order");
+        };
+        markets
+            .values()
+            .next()
+            .unwrap()
+            .get_datas()
+            .values()
+            .next()
+            .unwrap()
+            .clone()
+    }
+
+    fn assert_fee(order: &Order, fee: i64) {
+        assert_eq!(
+            serde_json::to_value(&order.fee).unwrap(),
+            serde_json::to_value(CurrencyPair::new_quote(Decimal::from(fee))).unwrap()
+        );
+    }
+
+    #[tokio::test]
+    async fn ordered_stream_completes_using_only_received_fills() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", event("wait")).await.unwrap();
+        ws.parse_private("myOrder", trade("T1", "2", "2", "200", "1"))
+            .await
+            .unwrap();
+        let partial = order(
+            ws.parse_private("myOrder", trade("T2", "5", "3", "550", "2"))
+                .await
+                .unwrap(),
+        );
+        assert_eq!(partial.proceed_real(), Decimal::from(5));
+        assert_fee(&partial, 3);
+        let done = order(ws.parse_private("myOrder", event("done")).await.unwrap());
+        assert_eq!(done.state, OrderState::Filled);
+        assert_eq!(done.proceed_real(), Decimal::from(5));
+        assert_eq!(done.avg, Decimal::from(110));
+        assert_fee(&done, 3);
+        assert!(ws.proceeds.read().await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn immediate_trade_without_wait_is_supported() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", trade("T1", "5", "5", "500", "1"))
+            .await
+            .unwrap();
+        assert_eq!(
+            order(ws.parse_private("myOrder", event("done")).await.unwrap()).state,
+            OrderState::Filled
+        );
+    }
+
+    #[tokio::test]
+    async fn duplicate_terminal_and_late_trade_do_not_overwrite_completed_order() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", trade("T1", "5", "5", "500", "1"))
+            .await
+            .unwrap();
+        ws.parse_private("myOrder", event("done")).await.unwrap();
+        for message in [event("done"), trade("T1", "5", "5", "500", "1")] {
+            assert!(matches!(
+                ws.parse_private("myOrder", message).await.unwrap(),
+                SubscribeResult::None
+            ));
+        }
+    }
+
+    #[tokio::test]
+    async fn reconnect_leaves_missing_fills_for_existing_exchange_rest_sync() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", event("wait")).await.unwrap();
+        ws.parse_private("myOrder", trade("T1", "2", "2", "200", "1"))
+            .await
+            .unwrap();
+        ws.reset_private_stream().await;
+        assert!(matches!(
+            ws.parse_private("myOrder", event("done")).await.unwrap(),
+            SubscribeResult::None
+        ));
+        assert!(!ws.completed.contains_key("order-1"));
+        // Only the final fill was seen after reconnect: its cumulative quantity
+        // does not mean that we observed all fees. Do not publish incomplete totals.
+        assert!(matches!(
+            ws.parse_private("myOrder", trade("T2", "5", "3", "550", "2"))
+                .await
+                .unwrap(),
+            SubscribeResult::None
+        ));
+        assert!(matches!(
+            ws.parse_private("myOrder", event("done")).await.unwrap(),
+            SubscribeResult::None
+        ));
+    }
+
+    #[tokio::test]
+    async fn partial_fill_then_cancel_keeps_stream_totals() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", trade("T1", "2", "2", "220", "1"))
+            .await
+            .unwrap();
+        let mut done = event("done");
+        done["ct"] = json!("tif_cancel");
+        let result = order(ws.parse_private("myOrder", done).await.unwrap());
+        assert_eq!(result.state, OrderState::Cancelled);
+        assert_eq!(result.proceed_real(), Decimal::from(2));
+        assert_eq!(result.avg, Decimal::from(110));
+        assert_fee(&result, 1);
+    }
+
+    #[tokio::test]
+    async fn unfilled_cancel_and_duplicate_trade_are_handled_without_rest() {
+        let ws = WebsocketItf::default();
+        ws.parse_private("myOrder", event("wait")).await.unwrap();
+        let cancelled = order(ws.parse_private("myOrder", event("cancel")).await.unwrap());
+        assert_eq!(cancelled.proceed_real(), Decimal::ZERO);
+        assert_eq!(cancelled.state, OrderState::Cancelled);
+        let ws = WebsocketItf::default();
+        let t = trade("T1", "2", "2", "200", "1");
+        ws.parse_private("myOrder", t.clone()).await.unwrap();
+        assert!(matches!(
+            ws.parse_private("myOrder", t).await.unwrap(),
+            SubscribeResult::None
+        ));
+    }
+
+    #[tokio::test]
+    async fn missing_trade_fields_fail_without_changing_totals() {
+        let ws = WebsocketItf::default();
+        let mut invalid = trade("T1", "2", "2", "200", "1");
+        invalid["pf"] = Value::Null;
+        assert!(ws.parse_private("myOrder", invalid).await.is_err());
+        assert!(ws.proceeds.read().await.is_empty());
+    }
+
+    #[test]
+    fn query_auth_uses_sha512_and_websocket_auth_omits_query_hash() {
+        let key: Arc<ExchangeKey> = Arc::new(
+            serde_json::from_value(json!({
+                "tag": "test", "exchange": "bithumb", "is_testnet": false,
+                "email": "", "key": "test-key", "secret": "test-secret",
+                "passphrase": ""
+            }))
+            .unwrap(),
+        );
+        let payload = |token: &str| -> Value {
+            let bytes = base64::Engine::decode(
+                &base64::engine::general_purpose::URL_SAFE_NO_PAD,
+                token.split('.').nth(1).unwrap(),
+            )
+            .unwrap();
+            serde_json::from_slice(&bytes).unwrap()
+        };
+        let (query, token) = RestAPI::make_jwt(&key, &json!({"uuid": "order-1"})).unwrap();
+        assert_eq!(query, "uuid=order-1");
+        let claims = payload(&token);
+        assert_eq!(claims["query_hash_alg"], "SHA512");
+        assert_eq!(claims["query_hash"], "cfaf0ba2024e09fe7410168b5a1f11a08f8fe7799496f40fe60892aaf70b003850213d5d7eb4abb8b01c8497e4f6e7402f6ac10aa52455b04c64236e9ff5de9c");
+        let (_, token) = RestAPI::make_jwt(&key, &Value::Null).unwrap();
+        assert!(payload(&token).get("query_hash").is_none());
+    }
+
+    #[tokio::test]
+    async fn private_groups_use_v2_and_public_groups_keep_v1() {
+        let ws = WebsocketItf::default();
+        for ty in [
+            SubscribeType::Order,
+            SubscribeType::Balance,
+            SubscribeType::Orderbook,
+        ] {
+            let expected = if ty == SubscribeType::Orderbook {
+                "/v1?KRW"
+            } else {
+                "/v2/private"
+            };
+            let param = SubscribeParam {
+                ty,
+                value: json!({"market":"KRW-BTC", "symbol":"KRW-BTC"}),
+            };
+            assert_eq!(
+                websocket::ExchangeSocketTrait::make_group_and_key(&ws, &param)
+                    .await
+                    .unwrap()
+                    .0,
+                expected
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn v2_asset_response_is_unchanged() {
+        let result = WebsocketItf::default()
+            .parse_private(
+                "myAsset",
+                json!({
+                    "ty":"myAsset", "tms":1735689600050_i64, "asttms":1735689600000_i64,
+                    "ast":[{"cu":"KRW", "b":"100", "l":"20"}]
+                }),
+            )
+            .await
+            .unwrap();
+        let SubscribeResult::Balance(assets) = result else {
+            panic!("expected balance");
+        };
+        assert_eq!(assets.get_datas()["KRW"].free, Decimal::from(80));
+        assert_eq!(assets.get_datas()["KRW"].lock, Decimal::from(20));
     }
 }
