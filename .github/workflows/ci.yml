@@ -3,7 +3,7 @@
 #    를 하드 참조하므로 단독 레포에선 빌드가 불가하다. clippy/build 잡은 cassry 를
 #    형제 경로로 함께 체크아웃해 ../cassry 를 충족시킨다(cassry 는 public → 익명 클론 가능).
 #    fmt 는 의존성 해석이 없어 cassry 없이 sassry 소스만 검사한다.
-# 액션은 major 태그로 핀하고 Renovate 가 추적·bump 한다.
+# 액션은 major 태그로 핀하고 Dependabot 이 추적·bump 한다.
 name: CI
 
 on:

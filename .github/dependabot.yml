@@ -1,0 +1,71 @@
+# minor 와 patch 는 묶어서 올리고, major 는 원인을 가릴 수 있게 PR 을 따로 연다.
+# 갱신 도구는 Dependabot 하나다.
+# cassry 를 path 로 의존하므로 Cargo 갱신이 실패할 수 있다. 첫 실행 로그에서 확인한다.
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    # 매월 1일 00:00 UTC(09:00 KST). 보안 업데이트는 일정과 무관하게 열린다.
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 * *"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+    # 갓 배포한 버전은 숙성시킨 뒤 올린다. 보안 업데이트에는 적용되지 않는다.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      # 일반·개발 의존성을 나누지 않고 하나로 묶는다.
+      cargo-minor-patch:
+        applies-to: "version-updates"
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
+      security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    # 매월 1일 00:00 UTC(09:00 KST). 보안 업데이트는 일정과 무관하게 열린다.
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 * *"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      # 일반·개발 의존성을 나누면 typescript-eslint 같은 계열이 따로 올라가
+      # 타입 검사가 깨질 수 있으므로 하나로 묶는다.
+      npm-minor-patch:
+        applies-to: "version-updates"
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
+      security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 * *"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]

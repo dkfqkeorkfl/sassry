@@ -1,0 +1,6 @@
+storeDir: node_modules/.pnpm-store
+
+allowBuilds:
+  # postinstall이 Git 훅을 설치한다.
+  lefthook: true
+  unrs-resolver: true
