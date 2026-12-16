@@ -1,0 +1,28 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/text-requirements.schema.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["rules"],
+    "properties": {
+        "$schema": { "type": "string" },
+        "rules": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "subject", "key", "level"],
+                "properties": {
+                    "id": { "type": "string", "minLength": 1, "pattern": "^\\S*$" },
+                    "subject": { "type": "string", "minLength": 1 },
+                    "key": { "type": "string", "minLength": 1 },
+                    "level": { "enum": ["required", "recommended", "forbidden"] },
+                    "valuePattern": { "type": "string" },
+                    "valueFormat": { "enum": ["eslint-rule-severity"] },
+                    "reason": { "type": "string" },
+                    "overridable": { "type": "boolean" }
+                }
+            }
+        }
+    }
+}

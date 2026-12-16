@@ -1,0 +1,22 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["patterns"],
+    "properties": {
+        "$schema": { "type": "string", "minLength": 1 },
+        "patterns": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "regex", "message"],
+                "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "regex": { "type": "string", "minLength": 1 },
+                    "message": { "type": "string", "minLength": 1 }
+                }
+            }
+        }
+    }
+}

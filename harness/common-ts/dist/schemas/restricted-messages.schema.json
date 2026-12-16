@@ -1,0 +1,43 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/restricted-messages.schema.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["rules"],
+    "properties": {
+        "$schema": { "type": "string" },
+        "rules": {
+            "type": "array",
+            "items": {
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["provider", "rule"],
+                        "properties": {
+                            "provider": { "const": "eslint" },
+                            "rule": {
+                                "enum": [
+                                    "no-restricted-imports",
+                                    "no-restricted-globals",
+                                    "no-restricted-syntax",
+                                    "no-restricted-properties"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["provider", "rule"],
+                        "properties": {
+                            "provider": { "enum": ["eslint-plugin-import", "eslint-plugin-import-x"] },
+                            "namespace": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+                            "rule": { "const": "no-restricted-paths" }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

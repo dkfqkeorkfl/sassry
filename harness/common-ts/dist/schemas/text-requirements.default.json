@@ -1,0 +1,412 @@
+{
+    "$schema": "./text-requirements.schema.json",
+    "rules": [
+        {
+            "id": "vitest.restoreMocks",
+            "subject": "vitest",
+            "key": "restoreMocks",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "공용 Vitest 린트 규칙은 러너가 테스트 사이에 스파이를 복구한다는 전제로 동작한다."
+        },
+        {
+            "id": "vitest.unstubEnvs",
+            "subject": "vitest",
+            "key": "unstubEnvs",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "공용 Vitest 린트 규칙은 러너가 테스트 사이에 스텁한 환경 변수를 복구한다는 전제로 동작한다."
+        },
+        {
+            "id": "vitest.unstubGlobals",
+            "subject": "vitest",
+            "key": "unstubGlobals",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "공용 Vitest 린트 규칙은 러너가 테스트 사이에 스텁한 전역 변수를 복구한다는 전제로 동작한다."
+        },
+        {
+            "id": "typescript.strict",
+            "subject": "typescript",
+            "key": "strict",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "타입 검사를 엄격 모드로 돌린다. 지원 범위의 TypeScript 5.9는 기본값이 false라 명시가 필요하다."
+        },
+        {
+            "id": "stryker.ignoreStatic",
+            "subject": "stryker",
+            "key": "ignoreStatic",
+            "level": "recommended",
+            "valuePattern": "^true$",
+            "reason": "모듈을 불러올 때만 실행되는 정적 변이는 변이마다 전체 테스트를 다시 돌려 실행 시간을 크게 늘릴 수 있다. 권장이라 어기면 경고만 낸다."
+        },
+        {
+            "id": "stryker.coverageAnalysis",
+            "subject": "stryker",
+            "key": "coverageAnalysis",
+            "level": "forbidden",
+            "valuePattern": "^(?:off|all|([\"'`])(?:off|all)\\1)$",
+            "reason": "off는 모든 변이에, all은 커버된 변이에 전체 테스트를 돌려 실행 시간이 크게 는다. ignoreStatic도 테스트별 커버리지(perTest, Stryker 기본값)에서만 동작한다."
+        },
+        {
+            "id": "stryker.excludedMutations",
+            "subject": "stryker",
+            "key": "excludedMutations",
+            "level": "forbidden",
+            "reason": "excludedMutations는 지정한 변이 종류를 아예 만들지 않아, 그 종류로만 드러나는 테스트 공백이 변이 점수에서 빠진다. 최상위든 mutator 아래든 선언 자체를 금지한다."
+        },
+        {
+            "id": "stryker.ignorers",
+            "subject": "stryker",
+            "key": "ignorers",
+            "level": "forbidden",
+            "reason": "ignorers에 등록한 플러그인은 조건에 맞는 변이를 실행하지 않고 Ignored로 표시해 점수에서 뺀다. 어떤 변이가 빠지는지 설정 파일에 드러나지 않아 선언 자체를 금지한다."
+        },
+        {
+            "id": "vitest.strict.coverage.enabled",
+            "subject": "vitest",
+            "key": "enabled",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "엄격 테스트 실행은 커버리지를 함께 측정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.lines",
+            "subject": "vitest",
+            "key": "lines",
+            "level": "recommended",
+            "valuePattern": "^(?:[89]\\d(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "커버리지 lines 비율이 80% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.functions",
+            "subject": "vitest",
+            "key": "functions",
+            "level": "recommended",
+            "valuePattern": "^(?:[89]\\d(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "커버리지 functions 비율이 80% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.branches",
+            "subject": "vitest",
+            "key": "branches",
+            "level": "recommended",
+            "valuePattern": "^(?:[89]\\d(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "커버리지 branches 비율이 80% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.statements",
+            "subject": "vitest",
+            "key": "statements",
+            "level": "recommended",
+            "valuePattern": "^(?:[89]\\d(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "커버리지 statements 비율이 80% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.perFile.lines",
+            "subject": "vitest",
+            "key": "lines",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:6[5-9]|[7-9]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 커버리지 lines 비율이 65% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.perFile.functions",
+            "subject": "vitest",
+            "key": "functions",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:6[5-9]|[7-9]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 커버리지 functions 비율이 65% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.perFile.branches",
+            "subject": "vitest",
+            "key": "branches",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:6[5-9]|[7-9]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 커버리지 branches 비율이 65% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.coverage.thresholds.perFile.statements",
+            "subject": "vitest",
+            "key": "statements",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:6[5-9]|[7-9]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 커버리지 statements 비율이 65% 아래로 떨어지면 엄격 테스트가 실패하게 한다. 회사 기준값이라 권장(경고)으로 둔다. 키 이름이 흔해 위치 표식으로 줄을 지정한다."
+        },
+        {
+            "id": "vitest.strict.sequence.shuffle.files",
+            "subject": "vitest",
+            "key": "files",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "엄격 테스트 실행은 파일 순서를 섞어 실행 순서에 기대는 테스트를 드러낸다."
+        },
+        {
+            "id": "vitest.strict.sequence.shuffle.tests",
+            "subject": "vitest",
+            "key": "tests",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "엄격 테스트 실행은 파일 안의 테스트 순서도 섞어 테스트 사이의 의존을 드러낸다."
+        },
+        {
+            "id": "prettier.endOfLine",
+            "subject": "prettier",
+            "key": "endOfLine",
+            "level": "required",
+            "valuePattern": "^(?:lf|([\"'`])lf\\1)$",
+            "reason": "Prettier 출력 줄바꿈을 LF로 고정한다. 기본값도 lf지만 .editorconfig의 end_of_line이 기본값을 바꿀 수 있어 명시한다."
+        },
+        {
+            "id": "lefthook.assert_lefthook_installed",
+            "subject": "lefthook",
+            "key": "assert_lefthook_installed",
+            "level": "required",
+            "valuePattern": "^true$",
+            "reason": "Lefthook을 찾지 못한 Git 훅은 기본값에서 성공으로 끝나 검사 없이 커밋과 push가 진행된다. 이 경우 훅이 실패하게 한다."
+        },
+        {
+            "id": "lefthook.pre-commit.markdown",
+            "subject": "lefthook",
+            "key": "pre-commit",
+            "level": "recommended",
+            "valuePattern": "(?:^|\\n)[ \\t]*(?:- +)?glob:(?:[^#\\r\\n]*\\*\\*/\\*\\.(?:md\\b|\\{[^}\\r\\n]*\\bmd\\b[^}\\r\\n]*\\})|[ \\t]*(?:#[^\\r\\n]*)?(?:\\r?\\n[ \\t]*- [^\\r\\n]*)*?\\r?\\n[ \\t]*- +[\"']?\\*\\*/\\*\\.(?:md\\b|\\{[^}\\r\\n]*\\bmd\\b[^}\\r\\n]*\\}))",
+            "reason": "pre-commit의 glob에 **/*.md를 넣어 커밋하는 Markdown 문서도 ESLint로 검사한다. 적용할 Markdown 규칙은 프로젝트의 ESLint 설정이 정하며, 이 검사는 glob 표기만 확인한다."
+        },
+        {
+            "id": "lefthook.pre-commit.execution",
+            "subject": "lefthook",
+            "key": "pre-commit",
+            "level": "required",
+            "valuePattern": "^pre-commit:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n(?=(?:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n)*([ ]+)\\S)(?=(?:[^\\r\\n]*\\r?\\n)*?\\1piped:[ \\t]*true[ \\t]*(?:#[^\\r\\n]*)?(?:\\r?\\n|$))(?!(?:[^\\r\\n]*\\r?\\n)*?\\1parallel:(?![ \\t]*false[ \\t]*(?:#[^\\r\\n]*)?(?:\\r?\\n|$)))",
+            "reason": "Lefthook의 pre-commit은 piped: true로 작업을 순서대로 실행하고 첫 실패에서 멈춘다. 같은 파일에 적용하는 수정과 검사가 서로의 실행 순서에 의존한다."
+        },
+        {
+            "id": "lefthook.commit-msg.secretlint-inline-suppression",
+            "subject": "lefthook",
+            "key": "commit-msg",
+            "level": "required",
+            "valuePattern": "^commit-msg:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n(?=(?:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n)*([ ]+)\\S)(?!(?:[^\\r\\n]*\\r?\\n)*?\\1(?:skip|only|glob|exclude|exclude_tags|files|root|args)[ \\t]*:)(?:[^\\r\\n]*\\r?\\n)*?\\1jobs:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n(?=(?:[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n)*(\\1 *)- +)(?:(?:\\2(?:- +| +)[^ \\t#\\r\\n][^\\r\\n]*|[ \\t]*(?:#[^\\r\\n]*)?)\\r?\\n)*?\\2-( +)(?!(?:skip|only|glob|exclude|exclude_tags|files|root|args)[ \\t]*:)(?![^\\r\\n]*\\r?\\n(?:(?:\\2 +[^ \\t#\\r\\n][^\\r\\n]*|[ \\t]*(?:#[^\\r\\n]*)?)\\r?\\n)*?\\2 \\3(?:skip|only|glob|exclude|exclude_tags|files|root|args)[ \\t]*:)(?:run|[^\\r\\n]*\\r?\\n(?:(?:\\2 +[^ \\t#\\r\\n][^\\r\\n]*|[ \\t]*(?:#[^\\r\\n]*)?)\\r?\\n)*?\\2 \\3run):[ \\t]*([\"']?)pnpm run secretlint:inline-suppression:staged\\4(?:[ \\t]+#[^\\r\\n]*)?[ \\t]*(?:\\r?\\n|$)",
+            "reason": "포매터가 수정한 파일이 인덱스에 반영된 뒤 commit-msg에서 억제 표식을 검사한다. 커밋할 변경 전체를 검사하도록 이 작업은 조건과 인자 없이 실행한다."
+        },
+        {
+            "id": "pnpm.allowBuilds.lefthook",
+            "subject": "pnpm",
+            "key": "lefthook",
+            "level": "required",
+            "valuePattern": "^(?:true|True|TRUE)$",
+            "reason": "pnpm이 Lefthook의 설치 스크립트를 실행하도록 allowBuilds에서 true로 허용한다. 이 설치가 Git 훅을 등록하므로 값이 없거나 false면 훅이 동작하지 않는다."
+        },
+        {
+            "id": "eslint.globalIgnores",
+            "subject": "eslint",
+            "key": "globalIgnores",
+            "level": "required",
+            "reason": "ESLint 설정에 globalIgnores를 선언한다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: sas-devc/)를 globalIgnores에 함께 넣는다."
+        },
+        {
+            "id": "eslint.comments.no-use",
+            "subject": "eslint",
+            "key": "@eslint-community/eslint-comments/no-use",
+            "level": "required",
+            "valuePattern": "^\\s*\\[\\s*(['\"])error\\1\\s*,\\s*\\{\\s*(?:allow|'allow'|\"allow\")\\s*:\\s*\\[\\s*(['\"])eslint-disable-next-line\\2\\s*,\\s*(['\"])eslint-disable\\3\\s*,\\s*(['\"])eslint-enable\\4\\s*,?\\s*\\]\\s*,?\\s*\\}\\s*,?\\s*\\]\\s*$",
+            "reason": "ESLint 인라인 규칙 재설정을 금지하고 eslint-disable-next-line, eslint-disable, eslint-enable만 허용한다."
+        },
+        {
+            "id": "vitest.exclude",
+            "subject": "vitest",
+            "key": "exclude",
+            "level": "required",
+            "reason": "Vitest 테스트 탐색의 exclude를 선언한다. 배열을 직접 쓰면 기본 제외 목록을 대체하므로 configDefaults.exclude를 펼쳐 넣는다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: sas-devc/**)를 exclude에 함께 넣는다."
+        },
+        {
+            "id": "vitest.coverage.exclude",
+            "subject": "vitest",
+            "key": "exclude",
+            "level": "required",
+            "reason": "Vitest 커버리지의 coverage.exclude를 선언한다. 테스트 탐색 exclude와 별개로 적용된다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: sas-devc/**)를 coverage.exclude에 함께 넣는다."
+        },
+        {
+            "id": "stryker.ignorePatterns",
+            "subject": "stryker",
+            "key": "ignorePatterns",
+            "level": "required",
+            "reason": "Stryker 설정에 ignorePatterns를 선언한다. Stryker는 프로젝트를 샌드박스로 복사할 때 .gitignore를 읽지 않는다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: /sas-devc)를 ignorePatterns에 함께 넣는다."
+        },
+        {
+            "id": "typescript.exclude",
+            "subject": "typescript",
+            "key": "exclude",
+            "level": "required",
+            "reason": "tsconfig에 exclude를 선언한다. 지정하면 기본 제외 목록을 대체하므로 node_modules와 출력 폴더도 함께 적는다. exclude는 include로 찾는 파일에서만 빼므로, 제외한 폴더도 import나 files로 참조하면 다시 컴파일 대상이 된다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: sas-devc)를 exclude에 함께 넣는다."
+        },
+        {
+            "id": "jscpd.ignore",
+            "subject": "jscpd",
+            "key": "ignore",
+            "level": "required",
+            "reason": "jscpd 설정에 ignore를 선언한다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더(예: sas-devc/**)를 ignore에 함께 넣는다."
+        },
+        {
+            "id": "prettier.ignoreFile",
+            "subject": "prettier",
+            "key": "node_modules/",
+            "level": "required",
+            "reason": ".prettierignore에 node_modules/ 줄을 둔다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더를 같은 파일에 폴더/ 형태(예: sas-devc/)로 함께 넣는다."
+        },
+        {
+            "id": "secretlint.ignoreFile",
+            "subject": "secretlint",
+            "key": "node_modules/",
+            "level": "required",
+            "reason": ".secretlintignore에 node_modules/ 줄을 둔다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더를 같은 파일에 폴더/ 형태(예: sas-devc/)로 함께 넣는다."
+        },
+        {
+            "id": "stylelint.ignoreFile",
+            "subject": "stylelint",
+            "key": "node_modules/",
+            "level": "required",
+            "reason": ".stylelintignore에 node_modules/ 줄을 둔다. 서브모듈은 별도 저장소라 자체 검사를 따로 가지므로, 이 프로젝트의 분석 대상에서 뺀다. Git 서브모듈 폴더를 같은 파일에 폴더/ 형태(예: sas-devc/)로 함께 넣는다."
+        },
+        {
+            "id": "jscpd.minTokens",
+            "subject": "jscpd",
+            "key": "minTokens",
+            "level": "recommended",
+            "valuePattern": "^(?:[1-9]|[1-4]\\d|50)$",
+            "reason": "jscpd가 중복으로 보는 최소 토큰 수는 50 이하의 양의 정수로 둔다. 최소값을 키우면 작은 중복이 보고에서 빠진다. 50은 jscpd 기본값이다.",
+            "overridable": true
+        },
+        {
+            "id": "jscpd.minLines",
+            "subject": "jscpd",
+            "key": "minLines",
+            "level": "recommended",
+            "valuePattern": "^[1-5]$",
+            "reason": "jscpd가 중복으로 보는 최소 줄 수는 5 이하의 양의 정수로 둔다. 최소값을 키우면 작은 중복이 보고에서 빠진다. 5는 jscpd 기본값이다.",
+            "overridable": true
+        },
+        {
+            "id": "secretlint.rules.disabled",
+            "subject": "secretlint",
+            "key": "disabled",
+            "level": "forbidden",
+            "valuePattern": "^true$",
+            "reason": "Secretlint 규칙을 disabled: true로 끄면 그 규칙이 찾던 종류의 비밀값을 경고 없이 더 이상 검출하지 않는다. 설정의 rules 항목마다 일치를 모두 판정한다."
+        },
+        {
+            "id": "knip.rules",
+            "subject": "knip",
+            "key": "rules",
+            "level": "forbidden",
+            "reason": "Knip의 rules는 문제 유형별 심각도를 바꾼다. 유형을 끄거나 완화하면 해당 문제가 있어도 보고되거나 검사 실패로 이어지지 않을 수 있다."
+        },
+        {
+            "id": "knip.include",
+            "subject": "knip",
+            "key": "include",
+            "level": "forbidden",
+            "reason": "Knip의 include는 지정한 문제 유형만 검사하므로 나머지 유형의 미사용 항목을 놓친다."
+        },
+        {
+            "id": "knip.exclude",
+            "subject": "knip",
+            "key": "exclude",
+            "level": "forbidden",
+            "reason": "Knip의 exclude는 지정한 문제 유형을 검사에서 빼므로 해당 유형의 미사용 항목을 놓친다."
+        },
+        {
+            "id": "jscpd.baseline",
+            "subject": "jscpd",
+            "key": "baseline",
+            "level": "forbidden",
+            "reason": "jscpd의 baseline은 기준선 파일을 기준으로 보고된 중복을 신규와 기존으로 분류한다. failOnNewClones를 함께 쓰면 기존 중복이 남아도 통과할 수 있다."
+        },
+        {
+            "id": "jscpd.failOnNewClones",
+            "subject": "jscpd",
+            "key": "failOnNewClones",
+            "level": "forbidden",
+            "reason": "jscpd의 failOnNewClones는 보고된 새 중복 수가 허용치를 넘으면 실패한다. 기존 중복은 보고에 남으며 이 실패 판정에는 반영되지 않는다."
+        },
+        {
+            "id": "jscpd.baselineFromRef",
+            "subject": "jscpd",
+            "key": "baselineFromRef",
+            "level": "forbidden",
+            "reason": "jscpd의 baselineFromRef는 지정한 Git 참조로 기준선을 만들어 보고된 중복을 신규와 기존으로 분류한다. failOnNewClones를 함께 쓰면 그 참조에 이미 있던 중복이 남아도 통과할 수 있다."
+        },
+        {
+            "id": "jscpd.exitCode",
+            "subject": "jscpd",
+            "key": "exitCode",
+            "level": "forbidden",
+            "valuePattern": "^0$",
+            "reason": "jscpd의 exitCode를 0으로 설정하면 중복을 발견해도 성공으로 끝나므로 호출자가 검사 실패를 감지할 수 없다."
+        },
+        {
+            "id": "ci.run.test:ci",
+            "subject": "ci",
+            "key": "test:ci",
+            "level": "required",
+            "reason": "CI 설정에서 test:ci를 부른다. 스크립트를 정의해도 CI가 부르지 않으면 CI에서 검증하지 않는다. 검사는 파일에 적힌 호출만 확인하며, 그 단계가 실제로 실행되는지는 확인하지 않는다."
+        },
+        {
+            "id": "ci.run.test:mutation:ci",
+            "subject": "ci",
+            "key": "test:mutation:ci",
+            "level": "recommended",
+            "reason": "CI에서 뮤테이션 테스트를 실행할 때는 test:mutation:ci를 부른다. 실행 시간이 길면 야간 실행으로 나누거나 생략할 수 있다. 다른 CI 설정 파일에서 부르면 그 파일에 요청을 연결한다."
+        },
+        {
+            "id": "ci.env.VITEST_MAX_WORKERS",
+            "subject": "ci",
+            "key": "VITEST_MAX_WORKERS",
+            "level": "recommended",
+            "valuePattern": "^2$",
+            "overridable": true,
+            "reason": "CPU 2개 실행 환경을 기준으로 한 Vitest 작업자 수다. 작업자 수 설정이 없으면 Vitest는 CPU 2개에서 1개를 쓴다. 일반 테스트 단계의 env에 둔다. 작업 전체의 env에 두면 뮤테이션 단계의 작업자 수에도 영향을 줄 수 있고, test:ci 스크립트에 옵션으로 넣으면 로컬 실행까지 제한된다. CPU 수가 다른 실행 환경은 프로젝트 정책으로 값을 바꾼다."
+        },
+        {
+            "id": "ci.run.zizmor",
+            "subject": "ci",
+            "key": "zizmor",
+            "level": "required",
+            "reason": "CI 설정에서 zizmor를 부른다. zizmor는 GitHub Actions 워크플로의 보안 문제를 검사한다. CI가 부르지 않으면 워크플로를 검사하지 않는다. 검사는 파일에 적힌 호출만 확인하며, 그 단계가 실제로 실행되는지는 확인하지 않는다."
+        },
+        {
+            "id": "ci.run.actionlint",
+            "subject": "ci",
+            "key": "actionlint",
+            "level": "required",
+            "reason": "CI 설정에서 actionlint를 부른다. actionlint는 GitHub Actions 워크플로의 문법과 표현식을 검사한다. CI가 부르지 않으면 잘못된 워크플로가 검사 없이 통과할 수 있다. 검사는 파일에 적힌 호출만 확인하며, 그 단계가 실제로 실행되는지는 확인하지 않는다."
+        },
+        {
+            "id": "ci.workflowLint.continueOnError",
+            "subject": "ci",
+            "key": "continue-on-error",
+            "level": "forbidden",
+            "reason": "워크플로 검사 단계에 continue-on-error를 쓰면 zizmor나 actionlint가 실패해도 워크플로가 성공으로 끝나 차단이 풀린다. 소비 프로젝트는 요청 정규식을 zizmor와 actionlint 검사 단계 블록으로 한정해 연결한다. 다른 단계의 사용은 이 규칙이 막지 않는다."
+        },
+        {
+            "id": "vitest.maxWorkers",
+            "subject": "vitest",
+            "key": "maxWorkers",
+            "level": "forbidden",
+            "valuePattern": "^(?:\\d+|'\\d+'|\"\\d+\")$|(?:\\?\\?|\\|\\|)\\s*(?:\\d+|'\\d+'|\"\\d+\")",
+            "overridable": true,
+            "reason": "작업자 수를 CPU 수와 관계없는 정수로 고정하면 특정 컴퓨터에 맞춘 값이 CPU가 적은 환경에도 적용된다. 설정을 비우거나 비율로 적거나 환경 변수에서만 읽는다. 테스트 파일을 하나씩 실행해야 하면 fileParallelism: false를 쓴다. 특정 정수가 필요한 프로젝트는 프로젝트 정책으로 대체하고 이유를 적는다."
+        },
+        {
+            "id": "stryker.concurrency",
+            "subject": "stryker",
+            "key": "concurrency",
+            "level": "forbidden",
+            "valuePattern": "^(?:\\d+|'\\d+'|\"\\d+\")$|(?:\\?\\?|\\|\\|)\\s*(?:\\d+|'\\d+'|\"\\d+\")",
+            "overridable": true,
+            "reason": "작업자 수를 CPU 수와 관계없는 정수로 고정하면 특정 컴퓨터에 맞춘 값이 CPU가 적은 환경에도 적용된다. 설정을 비우거나 비율로 적는다. 실행마다 바꿔야 하면 설정이 환경 변수를 읽고, 변수가 없을 때는 값을 지정하지 않는다. 특정 정수가 필요한 프로젝트는 프로젝트 정책으로 대체하고 이유를 적는다."
+        }
+    ]
+}

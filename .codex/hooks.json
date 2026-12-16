@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 2; node \"$root/harness/common-hooks/protectPaths.mjs\"; status=$?; if [ \"$status\" -ne 0 ]; then exit 2; fi",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 2; node \"$root/harness/common-hooks/protectPush.mjs\"; status=$?; if [ \"$status\" -ne 0 ]; then exit 2; fi",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 2; node \"$root/harness/common-hooks/protectCommit.mjs\"; status=$?; if [ \"$status\" -ne 0 ]; then exit 2; fi",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

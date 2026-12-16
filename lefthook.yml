@@ -1,20 +1,74 @@
-# lefthook — sassry(leaf) 네이티브 git 훅. parent 와 동일 정책(commit=fmt, push=clippy).
-# 설치: 이 서브모듈 디렉터리에서 `lefthook install` 을 1회 실행해 .git/hooks 를 배선한다.
-# 주의: pre-push clippy 는 ../cassry(path 의존)를 컴파일하므로 cassry 가 형제 경로에
-#       존재해야 한다. parent 모노레포 레이아웃에서 작업하면 항상 충족된다.
-#       sassry 를 단독 클론해 작업하는 경우엔 clippy 훅이 실패할 수 있다(그 경우 GitHub CI 로 검증).
+# lefthook — sas-bone 과 같은 배치를 쓴다.
+# pre-commit: 포맷 → 린트 → 비밀값 검사(스테이징한 파일). pre-push: 전체 검증.
+# 도구는 package.json 의 devDependencies 다. 이 폴더에서 `pnpm install` 을 실행하면 훅이 설치된다
+# (부모 저장소의 설치는 서브모듈 훅을 배선하지 않는다).
+# clippy 는 ../cassry(path 의존)를 컴파일하므로 cassry 가 형제 경로에 있어야 한다.
+# 부모 저장소 레이아웃에서 작업하면 항상 충족되고, 단독 클론에서는 실패할 수 있다.
+
+glob_matcher: doublestar
+# Lefthook을 찾지 못한 훅이 성공으로 끝나지 않게 한다.
+assert_lefthook_installed: true
 
 pre-commit:
-  parallel: true
-  commands:
-    rustfmt:
-      # fmt 는 의존성 해석 불요 → 단독으로도 동작.
-      glob: "*.rs"
-      run: cargo fmt --all --check
-      fail_text: "rustfmt check failed — run `cargo fmt --all`, then re-stage."
+  piped: true
+  jobs:
+    - name: format-rust
+      glob: "**/*.rs"
+      file_types: not symlink
+      run: cargo fmt --all
+      stage_fixed: true
+    - name: fix-docs
+      # 검사 대상 제외는 eslint.config.mjs 의 globalIgnores 가 정한다.
+      glob: "**/*.{md,json,jsonc}"
+      file_types: not symlink
+      run: pnpm run lint:staged -- {staged_files}
+      stage_fixed: true
+    - name: format-other
+      # 형식을 모르는 파일은 Prettier 가 건너뛴다. 제외 목록은 .prettierignore 다.
+      file_types: not symlink
+      run: pnpm run format:staged -- {staged_files}
+      stage_fixed: true
+    - name: check-docs
+      glob: "**/*.{md,json,jsonc}"
+      file_types: not symlink
+      run: pnpm run lint:staged:check -- {staged_files}
+    - name: lint-rust
+      glob:
+        - "**/*.rs"
+        - "**/Cargo.toml"
+      run: |
+        cargo clippy --all-targets -- -D warnings
+    # 포매터의 수정이 인덱스에 반영된 뒤 검사한다.
+    # file_types 를 쓰면 {staged_files}가 작업 트리에서 열 수 없는 파일(스테이징 뒤 작업 트리에서만 지운 파일)을
+    # 조용히 빼 버린다. 그러면 인덱스에 남은 내용이 검사 없이 커밋되므로 인덱스에서 직접 목록을 받는다.
+    # secretlint 가 기본으로 무시하는 설정 파일만 넘기면 검사 대상이 0개라 실패하므로 그 이름은 거른다.
+    - name: secretlint
+      run: >-
+        bash -o pipefail -c
+        'git diff --cached --name-only -z --diff-filter=ACMR |
+        while IFS= read -r -d "" file; do
+        case "$file" in .secretlintrc*|*/.secretlintrc*|.secretlintignore*|*/.secretlintignore*) continue ;; esac;
+        [[ -L $file ]] || printf "%s\0" "$file"; done |
+        xargs -0 -r pnpm run secretlint:staged --'
+
+# 포매터의 수정이 인덱스에 반영된 뒤 억제 표식을 검사한다.
+commit-msg:
+  jobs:
+    - run: pnpm run secretlint:inline-suppression:staged
 
 pre-push:
-  commands:
-    clippy:
+  piped: true
+  jobs:
+    - name: format-check-rust
+      run: cargo fmt --all --check
+    - name: clippy
       run: cargo clippy --all-targets -- -D warnings
-      fail_text: "clippy found issues — fix them before pushing. (../cassry 필요 — 모노레포 레이아웃에서 실행)"
+    - name: format-check
+      run: pnpm run format:check
+    - name: lint
+      run: pnpm run lint
+    - name: secretlint
+      run: pnpm run secretlint
+    - name: test
+      run: |
+        cargo test

@@ -1,0 +1,25 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/source-scan-pending.schema.json",
+    "title": "SourceScanPending",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["$schema", "items"],
+    "properties": {
+        "$schema": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "file", "rule", "reason"],
+                "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "file": { "type": "string", "minLength": 1 },
+                    "rule": { "enum": ["missing-source-scan", "unneeded-source-scan"] },
+                    "reason": { "type": "string", "minLength": 1 }
+                }
+            }
+        }
+    }
+}

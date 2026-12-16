@@ -1,0 +1,28 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/folder-filename-case.schema.json",
+    "title": "Folder filename case table",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "$schema": { "type": "string" }
+    },
+    "patternProperties": {
+        "^(?!\\$schema$)": {
+            "anyOf": [
+                { "$ref": "#/definitions/nameCase" },
+                {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": { "$ref": "#/definitions/nameCase" }
+                }
+            ]
+        }
+    },
+    "definitions": {
+        "nameCase": {
+            "type": "string",
+            "enum": ["camelCase", "pascalCase", "kebabCase"]
+        }
+    }
+}

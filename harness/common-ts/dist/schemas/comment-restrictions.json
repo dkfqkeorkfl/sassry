@@ -1,0 +1,19 @@
+{
+    "patterns": [
+        {
+            "id": "numeric-source-reference",
+            "message": "줄번호를 빼고 파일 경로, 선언 이름 또는 문서 제목으로 인용하세요.",
+            "regex": "@(?:fileRef|symbolRef|headingRef)[\\t ]+\"[^\"#\\r\\n]+:[0-9]+(?:[-,][0-9]+)*(?=(?:#[^\"\\r\\n]*)?\")|\\.(?:[cm]?[jt]sx?|md):[0-9]+(?:[-,][0-9]+)*"
+        },
+        {
+            "id": "temporary-doc-reference",
+            "message": "계획 문서나 메모를 인용하는 경우, 유지 관리되는 공개 문서로 인용 대상을 바꾸세요.",
+            "regex": "docs/(?:prds?|memory)/"
+        },
+        {
+            "id": "work-history-reference",
+            "message": "구현 이력을 적은 부분은 현재 동작을 설명하는 문장으로 바꾸세요.",
+            "regex": "\\b(?:(?:[Pp][Hh][Aa][Ss][Ee]|[Ss][Tt][Ee][Pp]|[Tt][Aa][Ss][Kk])[\\s_:-]*[0-9]+|(?<!//|[A-Za-z][.-])[PpWwTt][0-9]+|RED|GREEN|REFACTOR)\\b"
+        }
+    ]
+}

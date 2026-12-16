@@ -1,0 +1,404 @@
+{
+    "$schema": "./text-requirements.schema.json",
+    "rules": [
+        {
+            "id": "stryker.floor",
+            "subject": "stryker",
+            "key": "--floor",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:6[5-9]|[7-9]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 뮤테이션 점수 하한은 65 이상이어야 한다. 더 엄격한 값은 허용한다.",
+            "overridable": true
+        },
+        {
+            "id": "stryker.recommended",
+            "subject": "stryker",
+            "key": "--recommended",
+            "level": "recommended",
+            "valuePattern": "^(?:(?:7[5-9]|[89]\\d)(?:\\.\\d+)?|100(?:\\.0+)?)$",
+            "reason": "파일별 뮤테이션 점수 권장값은 75 이상이어야 한다. 더 엄격한 값은 허용한다.",
+            "overridable": true
+        },
+        {
+            "id": "vitest.scripts.test",
+            "subject": "vitest",
+            "key": "test",
+            "level": "required",
+            "reason": "전체 테스트 진입점. 대상은 프로덕트 테스트와 집행 테스트다. 하니스 코드를 검증하는 self 테스트는 기본적으로 포함하지 않는다. sas-devc처럼 하니스가 프로덕트인 저장소는 포함한다. 실행 방식은 프로젝트마다 달라 값은 강제하지 않는다."
+        },
+        {
+            "id": "vitest.scripts.test:watch",
+            "subject": "vitest",
+            "key": "test:watch",
+            "level": "required",
+            "reason": "감시 모드 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:strict",
+            "subject": "vitest",
+            "key": "test:strict",
+            "level": "required",
+            "reason": "커버리지 측정과 순서 섞기를 사용하는 테스트 진입점. 대상과 적용 방식은 test:ci와 같다. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:ci",
+            "subject": "vitest",
+            "key": "test:ci",
+            "level": "required",
+            "reason": "CI에서 사본 없이 직접 실행하는 테스트 진입점. 대상은 프로덕트 테스트와 집행 테스트다. 프로덕트 테스트에는 커버리지 측정과 순서 섞기를 적용한다. 집행 테스트는 커버리지에 합산하지 않고 순서 섞기만 적용한다. 하니스 코드를 검증하는 self 테스트는 기본적으로 포함하지 않는다. sas-devc처럼 하니스가 프로덕트인 저장소는 포함한다. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:mutation",
+            "subject": "stryker",
+            "key": "test:mutation",
+            "level": "required",
+            "reason": "뮤테이션 테스트 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:mutation:all",
+            "subject": "stryker",
+            "key": "test:mutation:all",
+            "level": "required",
+            "reason": "전체(프로젝트 코드와 자체 하니스) 뮤테이션 테스트 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:mutation:ci",
+            "subject": "stryker",
+            "key": "test:mutation:ci",
+            "level": "required",
+            "reason": "CI에서 사본 없이 직접 실행하는 뮤테이션 테스트 진입점. 대상은 프로덕트이며 하니스는 기본적으로 포함하지 않는다. sas-devc처럼 하니스가 프로덕트인 저장소는 포함한다. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:mutation:force",
+            "subject": "stryker",
+            "key": "test:mutation:force",
+            "level": "required",
+            "reason": "저장된 증분 결과를 쓰지 않고 다시 실행하는 뮤테이션 테스트 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:harness:enforce",
+            "subject": "vitest",
+            "key": "test:harness:enforce",
+            "level": "required",
+            "reason": "집행 테스트만 실행하는 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:harness",
+            "subject": "vitest",
+            "key": "test:harness",
+            "level": "required",
+            "reason": "자체 하니스를 가진 프로젝트의 테스트 진입점. 대상은 self 테스트와 집행 테스트다. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:harness:self",
+            "subject": "vitest",
+            "key": "test:harness:self",
+            "level": "required",
+            "reason": "자체 하니스의 self 테스트만 실행하는 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "vitest.scripts.test:harness:strict",
+            "subject": "vitest",
+            "key": "test:harness:strict",
+            "level": "required",
+            "reason": "자체 하니스의 엄격 테스트 진입점. 대상은 self 테스트와 집행 테스트다. self 테스트에는 커버리지 측정과 순서 섞기를 적용하며, 커버리지는 하니스 코드를 대상으로 판정한다. 집행 테스트는 커버리지에 합산하지 않고 순서 섞기만 적용한다. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:harness:mutation",
+            "subject": "stryker",
+            "key": "test:harness:mutation",
+            "level": "required",
+            "reason": "자체 하니스 뮤테이션 테스트 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "stryker.scripts.test:harness:mutation:force",
+            "subject": "stryker",
+            "key": "test:harness:mutation:force",
+            "level": "required",
+            "reason": "저장된 증분 결과를 쓰지 않고 다시 실행하는 자체 하니스 뮤테이션 테스트 진입점. 값은 프로젝트가 정한다."
+        },
+        {
+            "id": "eslint.scripts.lint",
+            "subject": "eslint",
+            "key": "lint",
+            "level": "required",
+            "valuePattern": "^(?!(?:.*[\\s/])?eslint(?=\\s|$)[^;&|\\r\\n]*?\\s--fix(?:=[^\\s;&|]*)?(?=$|[\\s;&|]))(?:.*[\\s/])?eslint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))",
+            "reason": "ESLint로 검사하고 경고도 실패로 다룬다. 검사 명령은 파일을 고치지 않는다."
+        },
+        {
+            "id": "eslint.scripts.lint:strict",
+            "subject": "eslint",
+            "key": "lint:strict",
+            "level": "required",
+            "valuePattern": "^(?!(?:.*[\\s/])?eslint(?=\\s|$)[^;&|\\r\\n]*?\\s--fix(?:=[^\\s;&|]*)?(?=$|[\\s;&|]))(?:.*[\\s/])?eslint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))",
+            "reason": "엄격 검사도 경고를 실패로 다루고 파일을 고치지 않는다. 무엇을 더 엄격히 볼지는 프로젝트가 정한다."
+        },
+        {
+            "id": "eslint.scripts.lint:fix",
+            "subject": "eslint",
+            "key": "lint:fix",
+            "level": "required",
+            "valuePattern": "(?:^|[\\s/])eslint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--fix(?=$|[\\s;&|]))",
+            "reason": "ESLint 자동 수정 진입점."
+        },
+        {
+            "id": "eslint.scripts.lint:staged",
+            "subject": "eslint",
+            "key": "lint:staged",
+            "level": "required",
+            "valuePattern": "(?:^|[\\s/])eslint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--fix(?=$|[\\s;&|]))(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))(?=[^;&|\\r\\n]*?\\s--no-warn-ignored(?=$|[\\s;&|]))",
+            "reason": "커밋 대상 파일을 고치고 경고까지 실패로 검사한다. 무시 대상 파일 경고가 --max-warnings=0을 깨지 않게 한다."
+        },
+        {
+            "id": "eslint.scripts.lint:staged:check",
+            "subject": "eslint",
+            "key": "lint:staged:check",
+            "level": "required",
+            "valuePattern": "^(?!(?:.*[\\s/])?eslint(?=\\s|$)[^;&|\\r\\n]*?\\s--fix(?:=[^\\s;&|]*)?(?=$|[\\s;&|]))(?:.*[\\s/])?eslint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))(?=[^;&|\\r\\n]*?\\s--no-warn-ignored(?=$|[\\s;&|]))",
+            "reason": "커밋 대상 파일을 고치지 않고 경고까지 실패로 검사한다."
+        },
+        {
+            "id": "eslint.devDependencies.eslint",
+            "subject": "eslint",
+            "key": "eslint",
+            "level": "required",
+            "reason": "lint 스크립트가 호출하는 ESLint를 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "eslint.devDependencies.@eslint/markdown",
+            "subject": "eslint",
+            "key": "@eslint/markdown",
+            "level": "required",
+            "reason": "ESLint로 Markdown 파일을 검사하는 @eslint/markdown을 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "eslint.devDependencies.eslint-plugin-jsonc",
+            "subject": "eslint",
+            "key": "eslint-plugin-jsonc",
+            "level": "required",
+            "reason": "ESLint로 JSON·JSONC 파일을 검사하는 eslint-plugin-jsonc를 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "stylelint.scripts.lint:css",
+            "subject": "stylelint",
+            "key": "lint:css",
+            "level": "required",
+            "valuePattern": "^(?!(?:.*[\\s/])?stylelint(?=\\s|$)[^;&|\\r\\n]*?\\s--fix(?:=[^\\s;&|]*)?(?=$|[\\s;&|]))(?:.*[\\s/])?stylelint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))",
+            "reason": "Stylelint로 CSS를 검사하고 경고도 실패로 다룬다. 검사 명령은 파일을 고치지 않는다."
+        },
+        {
+            "id": "stylelint.scripts.lint:css:staged",
+            "subject": "stylelint",
+            "key": "lint:css:staged",
+            "level": "required",
+            "valuePattern": "(?:^|[\\s/])stylelint(?=\\s|$)(?=[^;&|\\r\\n]*?\\s--max-warnings[ =]0(?=$|[\\s;&|]))",
+            "reason": "커밋 대상 CSS를 경고까지 실패로 검사한다."
+        },
+        {
+            "id": "prettier.scripts.format",
+            "subject": "prettier",
+            "key": "format",
+            "level": "required",
+            "valuePattern": "^prettier --write \\.$",
+            "reason": "저장소 전체 포맷 적용."
+        },
+        {
+            "id": "prettier.scripts.format:check",
+            "subject": "prettier",
+            "key": "format:check",
+            "level": "required",
+            "valuePattern": "^prettier --check \\.$",
+            "reason": "저장소 전체 포맷 확인(CI용)."
+        },
+        {
+            "id": "prettier.scripts.format:staged",
+            "subject": "prettier",
+            "key": "format:staged",
+            "level": "required",
+            "valuePattern": "^prettier --write --ignore-unknown$",
+            "reason": "커밋 대상 파일 포맷 적용. 지원하지 않는 파일은 건너뛴다."
+        },
+        {
+            "id": "prettier.devDependencies.prettier",
+            "subject": "prettier",
+            "key": "prettier",
+            "level": "required",
+            "reason": "format 스크립트가 호출하는 Prettier를 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "prettier.devDependencies.eslint-config-prettier",
+            "subject": "prettier",
+            "key": "eslint-config-prettier",
+            "level": "required",
+            "reason": "Prettier와 겹치는 ESLint 포맷 규칙을 끄는 eslint-config-prettier를 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "knip.scripts.knip",
+            "subject": "knip",
+            "key": "knip",
+            "level": "required",
+            "valuePattern": "^knip$",
+            "reason": "미사용 파일·의존성·export 검사."
+        },
+        {
+            "id": "jscpd.scripts.dup:report",
+            "subject": "jscpd",
+            "key": "dup:report",
+            "level": "required",
+            "valuePattern": "^jscpd(?: --config \\.jscpd\\.json)?$",
+            "reason": "중복 코드 검사. 설정 파일은 기본 위치의 .jscpd.json을 쓴다."
+        },
+        {
+            "id": "secretlint.scripts.secretlint",
+            "subject": "secretlint",
+            "key": "secretlint",
+            "level": "required",
+            "valuePattern": "^secretlint (?:--maskSecrets )?\\\\\"\\*\\*/\\*\\\\\"$",
+            "reason": "저장소 전체의 비밀값 검사. 출력에서 비밀값을 가린다."
+        },
+        {
+            "id": "secretlint.scripts.secretlint:inline-suppression:staged",
+            "subject": "secretlint",
+            "key": "secretlint:inline-suppression:staged",
+            "level": "required",
+            "valuePattern": "^common-ts secretlint-inline-suppression check(?: --format (?:json|text))?$",
+            "reason": "pre-commit에서 Secretlint 인라인 억제 표식을 차단하는 검사 진입점이다. 출력 형식을 지정하는 --format json 또는 --format text만 추가할 수 있다."
+        },
+        {
+            "id": "secretlint.scripts.secretlint:staged",
+            "subject": "secretlint",
+            "key": "secretlint:staged",
+            "level": "required",
+            "valuePattern": "^secretlint (?:--maskSecrets )?--no-glob --no-gitignore$",
+            "reason": "커밋 대상 파일의 비밀값 검사. --no-glob만으로는 .gitignore가 적용돼 강제로 추가한 무시 파일이 빠지므로 --no-gitignore를 함께 쓴다."
+        },
+        {
+            "id": "secretlint.devDependencies.secretlint",
+            "subject": "secretlint",
+            "key": "secretlint",
+            "level": "required",
+            "reason": "secretlint 스크립트가 호출하는 Secretlint를 devDependencies에 선언한다. 개발 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "typescript.scripts.typecheck",
+            "subject": "typescript",
+            "key": "typecheck",
+            "level": "required",
+            "reason": "타입 검사 진입점. 대상 분할은 프로젝트가 정한다."
+        },
+        {
+            "id": "lefthook.devDependencies.lefthook",
+            "subject": "lefthook",
+            "key": "lefthook",
+            "level": "required",
+            "reason": "Git 훅을 등록하는 Lefthook을 devDependencies에 선언한다. 훅 도구이므로 런타임 의존성에는 두지 않는다."
+        },
+        {
+            "id": "pnpm.packageManager",
+            "subject": "pnpm",
+            "key": "packageManager",
+            "level": "required",
+            "valuePattern": "^pnpm@(?:10\\.(?:2[6-9]|[3-9]\\d|\\d{3,})|(?:1[1-9]|[2-9]\\d|\\d{3,})\\.\\d+)\\.\\d+(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+            "reason": "개발 스크립트와 Lefthook 설치가 pnpm을 쓰므로 packageManager에 버전이 붙은 pnpm을 지정한다. 다른 패키지 관리자는 이 스크립트 규약과 맞지 않는다."
+        },
+        {
+            "id": "eslint.scripts.forbiddenOptions",
+            "subject": "eslint",
+            "key": "eslint",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])eslint(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--suppress-all|--suppress-rule|--quiet|--suppressions-location|--pass-on-unpruned-suppressions|--ignore-pattern|--no-config-lookup|--no-error-on-unmatched-pattern|--print-config|--init|--env-info|--help|-h|--version|-v)(?=$|[\\s=;&|'\"])",
+            "reason": "ESLint의 억제·무시·경고 숨김 옵션은 검사 대상이나 보고할 진단을 줄인다. 설정 탐색을 끄거나 대상 불일치 오류를 숨기면 프로젝트 설정 또는 실제 파일에 대한 검사 여부를 확인하기 어렵다. 설정 출력·초기화·정보 조회는 린트 검사를 실행하지 않는다."
+        },
+        {
+            "id": "eslint.scripts.forbiddenRuleSeverity",
+            "subject": "eslint",
+            "key": "eslint",
+            "level": "forbidden",
+            "valueFormat": "eslint-rule-severity",
+            "valuePattern": "^(?:off|warn|[01])$",
+            "reason": "ESLint 실행 명령에서 --rule로 규칙을 끄거나 경고로 낮추지 않는다."
+        },
+        {
+            "id": "stylelint.scripts.forbiddenOptions",
+            "subject": "stylelint",
+            "key": "stylelint",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])stylelint(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--suppress|--suppress-location|--ignore-path|-i|--ignore-pattern|--ip|--quiet|-q|--ignore-disables|--id|--disable-default-ignores|--di)(?=$|[\\s=;&|'\"])",
+            "reason": "Stylelint의 억제·무시·경고 숨김 옵션은 검사 대상이나 보고할 진단을 바꾼다. 억제 지시나 기본 제외 목록의 적용을 바꾸면 프로젝트 설정에 따른 검사 결과를 확인할 수 없다."
+        },
+        {
+            "id": "vitest.scripts.forbiddenOptions",
+            "subject": "vitest",
+            "key": "vitest",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])vitest(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--(?:allowOnly|allow-only|passWithNoTests|pass-with-no-tests|dangerouslyIgnoreUnhandledErrors|dangerously-ignore-unhandled-errors)|--coverage\\.enabled(?:=|\\s+)false|--no-coverage\\.enabled|--no-coverage|--coverage(?:=|\\s+)false)(?=$|[\\s=;&|'\"])",
+            "reason": "Vitest에서 일부 테스트만 선택하거나 테스트가 없어도 통과하도록 허용하면 전체 테스트의 성공을 확인할 수 없다. 처리되지 않은 오류를 무시하거나 커버리지를 끄면 실행 오류나 커버리지 미달을 놓친다."
+        },
+        {
+            "id": "stryker.scripts.forbiddenOptions",
+            "subject": "stryker",
+            "key": "stryker",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])stryker(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--dryRunOnly|--allowEmpty)(?=$|[\\s=;&|'\"])",
+            "reason": "Stryker의 --dryRunOnly는 초기 실행에서 멈춰 테스트가 변이를 검출하는지 확인할 수 없다. --allowEmpty는 초기 실행에서 테스트가 하나도 실행되지 않아도 실패하지 않도록 한다."
+        },
+        {
+            "id": "vitest.scripts.fixedWorkers",
+            "subject": "vitest",
+            "key": "vitest",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])vitest(?=\\s|$)[^;&|\\r\\n]*?\\s--(?:maxWorkers|max-workers)(?:=|\\s+)\\d+(?=$|[\\s;&|'\"\\\\])|(?:^|[\\s'\"])VITEST_MAX_WORKERS=\\d+(?:(?:\\.\\d+)?%)?\\s+(?:[^\\s;&|]+\\s+)*?(?:[^\\s;&|]*/)?vitest(?=$|[\\s;&|'\"\\\\])",
+            "overridable": true,
+            "reason": "스크립트에 넣은 고정 작업자 수는 그 스크립트를 부르는 모든 실행에 적용되고, CPU가 적은 환경에도 그대로 쓰인다. 실행 환경에 필요한 정수는 CI 설정 파일처럼 스크립트를 부르는 쪽의 VITEST_MAX_WORKERS로 지정한다. Vitest는 이 환경 변수를 정수로 읽어 50%를 작업자 50개로 처리하므로 비율은 --maxWorkers 옵션이나 설정 파일에 적는다. 특정 정수가 필요한 프로젝트는 프로젝트 정책으로 대체하고 이유를 적는다."
+        },
+        {
+            "id": "stryker.scripts.fixedConcurrency",
+            "subject": "stryker",
+            "key": "stryker",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/'\"])stryker(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--concurrency(?:=|\\s+)|-c(?:=|\\s*))\\d+(?=$|[\\s;&|'\"\\\\])",
+            "overridable": true,
+            "reason": "스크립트에 넣은 고정 작업자 수는 그 스크립트를 부르는 모든 실행에 적용되고, CPU가 적은 환경에도 그대로 쓰인다. 옵션을 비우거나 비율로 적고, 실행마다 바꿔야 하면 Stryker 설정이 읽는 환경 변수로 지정한다. 특정 정수가 필요한 프로젝트는 프로젝트 정책으로 대체하고 이유를 적는다."
+        },
+        {
+            "id": "typescript.scripts.forbiddenOptions",
+            "subject": "typescript",
+            "key": "tsc",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/])tsc(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--noCheck|--skipLibCheck|--(?:strict|noEmit)\\s+false|--ignoreConfig|--showConfig|--listFilesOnly|--init|--all|--help|-h|-\\?|--version)(?=$|[\\s=;&|])",
+            "reason": "tsc에서 타입 검사·엄격 검사·선언 파일 검사를 생략하거나 프로젝트 설정을 무시하면 설정대로 검증했다는 보장이 사라진다. 출력까지 수행하면 파일 생성 없는 검사 조건을 잃고, 설정 출력·파일 목록·초기화·정보 조회는 타입 검사 대신 정보를 제공하거나 설정을 만든다."
+        },
+        {
+            "id": "secretlint.scripts.forbiddenOptions",
+            "subject": "secretlint",
+            "key": "secretlint",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/])secretlint(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--output|--secretlintignore|--secretlintrc|--secretlintrcJSON|--no-maskSecrets)(?=$|[\\s=;&|])",
+            "reason": "Secretlint의 출력 경로나 별도 무시 파일·설정 지정은 진단을 확인하는 위치나 비밀값 검사 범위를 바꾼다. 마스킹을 끄면 진단 출력에 비밀값이 드러난다."
+        },
+        {
+            "id": "jscpd.scripts.forbiddenOptions",
+            "subject": "jscpd",
+            "key": "jscpd",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/])jscpd(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--ignore|-i|--ignore-pattern|--baseline|--update-baseline|--fail-on-new-clones|--baseline-from-ref|--changed|--changed-only|--exit-code(?:=|\\s+)0|--min-tokens|-k|--min-lines|-l)(?=$|[\\s=;&|])",
+            "reason": "jscpd의 무시·변경 범위·최소 크기 옵션은 일부 중복을 보고에서 제외하거나 설정된 검출 기준을 바꾼다. 기준선은 보고된 중복을 신규와 기존으로 분류하며, 새 중복만으로 실패 여부를 판정하면 기존 중복이 남아도 통과할 수 있다. 종료 코드를 0으로 두면 중복을 발견해도 스크립트가 성공으로 끝난다."
+        },
+        {
+            "id": "knip.scripts.forbiddenOptions",
+            "subject": "knip",
+            "key": "knip",
+            "level": "forbidden",
+            "valuePattern": "(?:^|[\\s/])knip(?=\\s|$)[^;&|\\r\\n]*?\\s(?:--no-exit-code|--max-issues(?:=|\\s+)0*[1-9]\\d*|--no-config-hints|--no-tag-hints|--exclude|--include|--production|-p|--fix|-f|--tags|--dependencies|--exports|--files|--cycles)(?=$|[\\s=;&|])",
+            "reason": "Knip에서 보고 범위나 설정·태그 힌트를 제한하면 일부 미사용 항목이나 설정 문제를 놓친다. 자동 수정은 검사 중 파일을 바꾸고, 종료 코드나 허용 건수를 완화하면 미사용 항목이 있어도 성공으로 끝날 수 있다."
+        },
+        {
+            "id": "scripts.failureSwallowing",
+            "subject": "scripts",
+            "key": "||",
+            "level": "forbidden",
+            "valuePattern": "\\|\\|\\s*true(?=$|[\\s;&|)])",
+            "reason": "스크립트에서 || true를 붙이면 앞 명령이 실패해도 성공으로 끝나므로 호출자가 검사 실패를 감지할 수 없다."
+        }
+    ]
+}

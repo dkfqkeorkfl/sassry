@@ -1,0 +1,154 @@
+{
+  "name": "@sas/eslint-plugin-common-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared TypeScript harness: pure checks, collectors, host adapters, and CLI",
+  "type": "module",
+  "imports": {
+    "#common-ts/core/*": {
+      "sas-harness-source": "./core/*.ts",
+      "default": "./dist/core/*.js"
+    },
+    "#common-ts/eslint/*": {
+      "sas-harness-source": "./eslint/*.ts",
+      "default": "./dist/eslint/*.js"
+    },
+    "#common-ts/cli/*": {
+      "sas-harness-source": "./cli/*.ts",
+      "default": "./dist/cli/*.js"
+    },
+    "#common-ts/schemas/*": {
+      "sas-harness-source": "./schemas/*.json",
+      "default": "./dist/schemas/*.json"
+    },
+    "#common-ts/test-utils/*": {
+      "sas-harness-source": "./test-utils/*.ts"
+    },
+    "#common-ts/metadata": "./package.json"
+  },
+  "exports": {
+    "./vitest": {
+      "types": "./dist/core/pure/testGlobs.d.ts",
+      "default": "./dist/core/pure/testGlobs.js"
+    },
+    "./vitest/change-detector": {
+      "types": "./dist/core/pure/changeDetectorTest.d.ts",
+      "default": "./dist/core/pure/changeDetectorTest.js"
+    },
+    ".": {
+      "types": "./dist/eslint/index.d.ts",
+      "default": "./dist/eslint/index.js"
+    },
+    "./eslint/config": {
+      "types": "./dist/eslint/config.d.ts",
+      "default": "./dist/eslint/config.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./core/pure": {
+      "types": "./dist/core/pure/index.d.ts",
+      "default": "./dist/core/pure/index.js"
+    },
+    "./core/tracked-files": {
+      "types": "./dist/core/tracked-files/index.d.ts",
+      "default": "./dist/core/tracked-files/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/index.d.ts",
+      "default": "./dist/cli/index.js"
+    },
+    "./schemas/ledger.schema.json": "./dist/schemas/ledger.schema.json",
+    "./schemas/grants.schema.json": "./dist/schemas/grants.schema.json",
+    "./schemas/case-ids.schema.json": "./dist/schemas/case-ids.schema.json",
+    "./schemas/rule-decisions.schema.json": "./dist/schemas/rule-decisions.schema.json",
+    "./schemas/restricted-messages.schema.json": "./dist/schemas/restricted-messages.schema.json",
+    "./schemas/mutation-exceptions.schema.json": "./dist/schemas/mutation-exceptions.schema.json",
+    "./schemas/source-scan-pending.schema.json": "./dist/schemas/source-scan-pending.schema.json",
+    "./schemas/explicit-rules.schema.json": "./dist/schemas/explicit-rules.schema.json",
+    "./schemas/comment-restrictions.schema.json": "./dist/schemas/comment-restrictions.schema.json",
+    "./comment-restrictions.json": "./dist/schemas/comment-restrictions.json",
+    "./filename-tokens.json": "./dist/schemas/filename-tokens.json",
+    "./schemas/filename-tokens.schema.json": "./dist/schemas/filename-tokens.schema.json",
+    "./folder-filename-case.json": "./dist/schemas/folder-filename-case.json",
+    "./schemas/folder-filename-case.schema.json": "./dist/schemas/folder-filename-case.schema.json",
+    "./explicit-rules.json": "./dist/schemas/explicit-rules.json",
+    "./restricted-messages.json": "./dist/schemas/restricted-messages.json",
+    "./tailwind-restrictions.json": "./dist/schemas/tailwind-restrictions.json",
+    "./text-requirements.default.json": "./dist/schemas/text-requirements.default.json",
+    "./text-requirements.package.default.json": "./dist/schemas/text-requirements.package.default.json",
+    "./schemas/text-requirements.schema.json": "./dist/schemas/text-requirements.schema.json"
+  },
+  "main": "./dist/eslint/index.js",
+  "bin": {
+    "common-ts": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "dependencies": {
+    "@csstools/css-tokenizer": "^4.0.2",
+    "@eslint-community/regexpp": "^4.12.2",
+    "@eslint/config-array": "^0.23.7",
+    "@eslint/plugin-kit": "^0.7.3",
+    "@typescript-eslint/types": "^8.74.0",
+    "ajv": "^8.20.0",
+    "github-slugger": "^2.0.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-to-string": "^4.0.0",
+    "minimatch": "^11.0.10",
+    "scslre": "^0.3.0",
+    "unrs-resolver": "^1.12.2"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@types/node": "^24.19.2",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
+    "eslint-doc-generator": "^3.7.1",
+    "eslint-plugin-unicorn": "^79.0.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "knip": "^6.43.0",
+    "prettier": "^3.9.6",
+    "secretlint": "^14.1.0",
+    "sh-syntax": "0.8.7",
+    "stylelint": "^17.16.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "eslint": ">=10.0.0 <11",
+    "sh-syntax": ">=0.8.7 <0.9",
+    "typescript": ">=5.9.3 <6.1.0",
+    "yaml": ">=2.9.0 <3"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "sh-syntax": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "yaml": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\" && pnpm run generate:types && tsc -p tsconfig.build.json",
+    "docs:generate": "eslint-doc-generator",
+    "generate:types": "json2ts -i schemas/ledger.schema.json -o core/pure/ledgerTypes.ts --bannerComment \"// Generated from schemas/ledger.schema.json; regenerate with pnpm run generate:types.\" && prettier --write core/pure/ledgerTypes.ts",
+    "lint:docs": "eslint-doc-generator --check"
+  }
+}

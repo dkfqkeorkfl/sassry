@@ -1,10 +1,31 @@
-# Line-ending policy: LF everywhere.
-# This crate is Linux-first and is consumed as a submodule inside a devcontainer
-# where a global core.autocrlf=true would otherwise materialize CRLF in the
-# working tree on checkout. eol=lf overrides autocrlf so every checkout gets LF
-# regardless of the developer's git config, keeping rustfmt output stable and
-# the parent workspace's `cargo fmt --all --check` gate green across machines.
+# sas-devc defined
+# Patterns follow .gitignore rules; brace expansion such as *.{a,b} is not supported.
+# https://git-scm.com/docs/gitattributes
+
+# Detect text files and store and check them out with LF.
 * text=auto eol=lf
 
-# Shell scripts must always be LF (explicit belt-and-suspenders).
+# Check out Windows scripts with CRLF when Git detects them as text.
+*.bat text=auto eol=crlf
+*.cmd text=auto eol=crlf
+*.ps1 text=auto eol=crlf
+
+# Binary files: no line-ending conversion and no text diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.7z binary
+
+# project defined
 *.sh text eol=lf

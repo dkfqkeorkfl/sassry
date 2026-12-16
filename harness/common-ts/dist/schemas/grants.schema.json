@@ -1,0 +1,29 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/grants.schema.json",
+    "title": "SuppressionGrantTable",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["$schema", "items"],
+    "properties": {
+        "$schema": { "type": "string", "minLength": 1 },
+        "items": { "type": "array", "items": { "$ref": "#/definitions/item" } }
+    },
+    "definitions": {
+        "item": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "reason", "type", "file", "directive", "lines", "count"],
+            "properties": {
+                "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+                "kind": { "enum": ["inline"] },
+                "reason": { "type": "string", "minLength": 1 },
+                "type": { "type": "string", "minLength": 1 },
+                "file": { "type": "string", "minLength": 1 },
+                "directive": { "type": "string", "pattern": "\\S" },
+                "lines": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+                "count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+            }
+        }
+    }
+}

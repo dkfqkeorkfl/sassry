@@ -1,0 +1,41 @@
+default_permissions = ":workspace"
+
+# cc-suite: generated-by-init  (this comment is consumed by unbridge)
+# Codex CLI configuration for this project.
+# See: https://developers.openai.com/codex/config-reference
+
+# Uncomment to also read CLAUDE.md as a fallback instruction source:
+# project_doc_fallback_filenames = ["CLAUDE.md"]
+
+# MCP servers mirrored from .mcp.json are added below by /cc-suite:bridge-mcp.
+
+
+# GitHub MCP — declared by hand OUTSIDE the cc-suite sentinel block on purpose.
+# bridge_mcp.sh skips servers already declared outside its block, so this survives
+# init/repair. It would mirror only `url` (no toolsets, no auth) if left to the bridge.
+# The PAT is injected by http_headers_helper from .secret/claude/github-token; the
+# agent never reads it. If a [mcp_servers.github] table ever reappears inside the
+# cc-suite-mcp block, delete that one: two tables with the same key break this file.
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+http_headers = { "X-MCP-Toolsets" = "context,repos,issues,pull_requests,users,labels,dependabot,actions" }
+http_headers_helper = "/workspace/harness/common-scripts/mcpAuth.sh github"
+
+# Context7 MCP — github 와 같은 이유로 센티널 블록 밖에 직접 선언한다.
+# API 키는 http_headers_helper 가 .secret/claude/context7-token 에서 주입한다.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+http_headers_helper = "/workspace/harness/common-scripts/mcpAuth.sh context7"
+
+# >>> cc-suite-claude-mcp >>>
+[mcp_servers.claude-code]
+command = "npx"
+args    = ["-y", "claude-octopus@1.2.0"]
+env     = {}
+# Codex default tool_timeout_sec is too short for claude_code calls: a
+# single multi-turn agent invocation can run several minutes, so 900s
+# matches the forward-direction codex-runner deadline. startup_timeout_sec
+# covers cold-cache npx -y downloads on first launch.
+startup_timeout_sec = 60
+tool_timeout_sec    = 900
+# <<< cc-suite-claude-mcp <<<

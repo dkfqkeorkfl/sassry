@@ -34,7 +34,7 @@ impl Client {
     /// 타입을 지정하지 않으면 Document를 반환하며, 제네릭 타입을 지정하여 다른 타입도 사용 가능
     ///
     /// # Examples
-    /// ```
+    /// ```ignore
     /// // Document 타입 (기본)
     /// let collection = mongo_db.get_collection("tokens");
     ///

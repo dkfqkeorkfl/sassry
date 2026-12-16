@@ -1,0 +1,30 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/case-ids.schema.json",
+    "title": "CaseIdLedger",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["$schema", "items"],
+    "properties": {
+        "$schema": { "type": "string", "minLength": 1 },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "files", "reason"],
+                "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "files": {
+                        "type": "array",
+                        "minItems": 2,
+                        "uniqueItems": true,
+                        "items": { "type": "string", "minLength": 1 }
+                    },
+                    "reason": { "type": "string", "minLength": 1 },
+                    "rechallenge": { "type": "string", "minLength": 1 }
+                }
+            }
+        }
+    }
+}
