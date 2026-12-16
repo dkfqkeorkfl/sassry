@@ -39,13 +39,17 @@ pre-commit:
       run: |
         cargo clippy --all-targets -- -D warnings
     # 포매터의 수정이 인덱스에 반영된 뒤 검사한다.
+    # file_types 를 쓰면 {staged_files}가 작업 트리에서 열 수 없는 파일(스테이징 뒤 작업 트리에서만 지운 파일)을
+    # 조용히 빼 버린다. 그러면 인덱스에 남은 내용이 검사 없이 커밋되므로 인덱스에서 직접 목록을 받는다.
+    # secretlint 가 기본으로 무시하는 설정 파일만 넘기면 검사 대상이 0개라 실패하므로 그 이름은 거른다.
     - name: secretlint
-      file_types: not symlink
-      # secretlint 가 기본으로 무시하는 파일만 스테이징되면 검사 대상이 0개라 실패한다. 같은 이름을 넘기지 않는다.
-      exclude:
-        - "**/.secretlintrc*"
-        - "**/.secretlintignore*"
-      run: pnpm run secretlint:staged -- {staged_files}
+      run: >-
+        bash -o pipefail -c
+        'git diff --cached --name-only -z --diff-filter=ACMR |
+        while IFS= read -r -d "" file; do
+        case "$file" in .secretlintrc*|*/.secretlintrc*|.secretlintignore*|*/.secretlintignore*) continue ;; esac;
+        [[ -L $file ]] || printf "%s\0" "$file"; done |
+        xargs -0 -r pnpm run secretlint:staged --'
 
 # 포매터의 수정이 인덱스에 반영된 뒤 억제 표식을 검사한다.
 commit-msg:
