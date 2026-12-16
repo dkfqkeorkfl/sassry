@@ -56,7 +56,7 @@ services:
       CLAUDE_MEM_DATA_DIR: "/workspace/.claude-mem"
       # ECC 규칙 언어(쉼표 = install.sh 인자 여러 개). common은 인스톨러가 항상 설치. 팀 스택에 맞게 고르세요.
       # 선택지 예: typescript, python, golang, web, swift, php — 그 외 ECC 지원(c, cpp, csharp, java, kotlin, perl, rust 등)은 upstream rules/README·install.sh 참고.
-      ECC_INSTALL_LANGUAGES: typescript
+      ECC_INSTALL_LANGUAGES: rust,typescript
       # ECC 소스 컨테이너 마운트 지점 (위 volumes 항목과 일치해야 함).
       # 호스트 경로는 ECC_HOST_DIR 로 조정 (기본 ../../ECC).
       ECC_SRC_DIR: /mnt/ecc
