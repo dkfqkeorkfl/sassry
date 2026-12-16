@@ -37,6 +37,11 @@ pre-commit:
       file_types: not symlink
       run: pnpm run secretlint:staged -- {staged_files}
 
+# 포매터의 수정이 인덱스에 반영된 뒤 억제 표식을 검사한다.
+commit-msg:
+  jobs:
+    - run: pnpm run secretlint:inline-suppression:staged
+
 pre-push:
   piped: true
   jobs:

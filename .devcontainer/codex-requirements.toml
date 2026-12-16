@@ -1,0 +1,27 @@
+# Codex enforces these read denies across its built-in permission profiles.
+[permissions.filesystem]
+deny_read = [
+  "~/.ssh",
+  "~/.aws",
+  "~/.kube",
+  "~/.config/gh",
+  "~/.config/gcloud",
+  "~/.npmrc",
+  "~/.docker/config.json",
+  "~/.secret",
+  "~/.secrets",
+  "~/.cert",
+  "~/.certs",
+  "~/.gnupg",
+  "~/.claude/.credentials.json",
+  "~/.codex/auth.json",
+  "~/.netrc",
+  "~/.git-credentials",
+  "~/.config/git/credentials",
+  "~/.cargo/credentials.toml",
+  "~/.cargo/credentials",
+  "/usr/local/cargo/credentials.toml",
+  "/usr/local/cargo/credentials",
+  "~/.claude.json",
+  "/mnt/host-ssh"
+]

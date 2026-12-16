@@ -1,0 +1,25 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://sas-devc.local/common-ts/mutation-exceptions.schema.json",
+    "title": "MutationExceptions",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["$schema", "items"],
+    "properties": {
+        "$schema": { "type": "string", "minLength": 1 },
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "reason", "score", "rechallenge"],
+                "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "reason": { "type": "string", "minLength": 1 },
+                    "score": { "type": "number" },
+                    "rechallenge": { "type": "string", "minLength": 1 }
+                }
+            }
+        }
+    }
+}

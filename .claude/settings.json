@@ -1,0 +1,112 @@
+{
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": false,
+    "additionalDirectories": ["/tmp"],
+    "allow": [],
+    "deny": [
+      "Bash(*npm audit fix*)",
+      "Bash(*npm publish*)",
+      "Bash(*npm unpublish*)",
+      "Bash(*cargo publish*)",
+      "Bash(*cargo login*)",
+      "Bash(*cargo owner*)",
+      "Bash(*cargo yank*)",
+      "Bash(*git push --force*)",
+      "Bash(*git push -f *)",
+      "Bash(*git push -f)",
+      "Bash(*git reset --hard*)",
+      "Bash(*git clean -f*)",
+      "Bash(*git clean -d*)",
+      "Bash(*git filter-branch*)",
+      "Bash(*git filter-repo*)",
+      "Bash(*git gc --prune*)",
+      "Bash(*git prune*)",
+      "Bash(*git reflog expire*)",
+      "Bash(*git reflog delete*)",
+      "Bash(*git update-ref -d *)",
+      "Bash(*git branch -D *)",
+      "Bash(*git branch --delete --force*)",
+      "Bash(*git branch -d *)",
+      "Bash(*git tag -d *)",
+      "Bash(*git push --delete *)",
+      "Bash(*git push --mirror*)",
+      "Bash(*git push --prune*)",
+      "Bash(*git commit --no-verify*)",
+      "Bash(*git*commit*--no-verify*)",
+      "Bash(*git commit -n*)",
+      "Bash(*git push --no-verify*)",
+      "Bash(*LEFTHOOK=0*)",
+      "Bash(*LEFTHOOK=false*)",
+      "Bash(*LEFTHOOK_EXCLUDE=*)",
+      "Bash(*LEFTHOOK_CONFIG=*)",
+      "Bash(*lefthook uninstall*)",
+      "Bash(*HUSKY=0*)",
+      "Bash(*-c core.hooksPath*)",
+      "Bash(*config core.hooksPath *)",
+      "Bash(*git push origin main*)",
+      "Bash(*git push origin master*)",
+      "Bash(*git push -u origin main*)",
+      "Bash(*git push -u origin master*)",
+      "Bash(*curl *)",
+      "Bash(*wget *)",
+      "Bash(*.secret/*)",
+      "Bash(*.ssh/*)",
+      "Bash(*.aws/*)",
+      "Bash(*.kube/*)",
+      "Bash(*.config/gh/*)",
+      "Bash(*.config/gcloud/*)",
+      "Bash(*.npmrc*)",
+      "Bash(*.docker/config.json*)",
+      "Bash(*.secrets/*)",
+      "Bash(*.cert/*)",
+      "Bash(*.certs/*)",
+      "Bash(*.gnupg/*)",
+      "Bash(*.claude/.credentials.json*)",
+      "Bash(*.codex/auth.json*)",
+      "Bash(*.netrc*)",
+      "Bash(*.git-credentials*)",
+      "Bash(*.cargo/credentials*)",
+      "Bash(*.cargo/credentials.toml*)",
+      "Bash(*.config/git/credentials*)",
+      "Bash(*.claude.json*)",
+      "Bash(*grep -r*)",
+      "Bash(*grep -R*)",
+      "Bash(*grep --recursive*)",
+      "Bash(*grep --dereference-recursive*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/harness/common-hooks/protectPaths.mjs\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/harness/common-hooks/protectPush.mjs\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/harness/common-hooks/protectCommit.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

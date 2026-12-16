@@ -1,0 +1,57 @@
+{
+    "$schema": "./filename-tokens.schema.json",
+    "contract": { "type": "test", "description": "공개 API·설정·연결이 약속한 동작을 확인합니다." },
+    "guard": {
+        "type": "test",
+        "description": "프로젝트 규칙이 실제 파일에서 지켜지는지 집행합니다."
+    },
+    "errors": { "type": "test", "description": "실패·거부·오류 결과와 종료 상태를 확인합니다." },
+    "options": { "type": "test", "description": "입력 옵션의 검증·정규화·기본값을 확인합니다." },
+    "messages": { "type": "test", "description": "사용자에게 보이는 진단·안내 문구를 확인합니다." },
+    "forms": {
+        "type": "test",
+        "description": "같은 뜻의 여러 입력 형태와 구문 변형을 처리하는지 확인합니다."
+    },
+    "integration": {
+        "type": "test",
+        "description": "실제 외부 도구·프로세스·Git과의 왕복을 확인합니다."
+    },
+    "security": { "type": "test", "description": "우회·주입·권한 상승을 막는지 확인합니다." },
+    "migration": { "type": "test", "description": "이전 형식과 데이터의 이행 동작을 확인합니다." },
+    "build": { "type": "test", "description": "빌드·패키징·배포 산출물을 확인합니다." },
+    "invariant": {
+        "type": "test",
+        "description": "입력이 달라도 항상 성립해야 하는 성질을 확인합니다."
+    },
+    "render": { "type": "test", "description": "화면 렌더링 결과를 확인합니다." },
+    "flow": { "type": "test", "description": "여러 단계에 걸친 사용자 흐름을 확인합니다." },
+    "i18n": { "type": "test", "description": "언어·지역 설정에 따른 동작을 확인합니다." },
+    "a11y": { "type": "test", "description": "접근성 요구를 확인합니다." },
+    "test": { "type": "reserved", "description": "테스트 파일의 마지막 접미사로 예약합니다." },
+    "spec": { "type": "reserved", "description": "테스트 파일의 대체 마지막 접미사로 예약합니다." },
+    "e2e": { "type": "reserved", "description": "종단 간 테스트를 구분하는 단어로 예약합니다." },
+    "source-scan": {
+        "type": "reserved",
+        "description": "소스 원문을 읽는 테스트의 표식으로 예약합니다."
+    },
+    "p[0-9]+(?:-[a-z0-9][a-z0-9-]*)?": {
+        "type": "restricted",
+        "description": "작업 문서의 phase 번호를 이름 조각 전체(p12)나 하이픈 접두어(p12-flow)로 쓰지 않습니다."
+    },
+    "w[0-9]+(?:-[a-z0-9][a-z0-9-]*)?": {
+        "type": "restricted",
+        "description": "작업 묶음 번호를 이름 조각 전체(w3)나 하이픈 접두어(w3-sync)로 쓰지 않습니다."
+    },
+    "t[0-9]+(?:-[a-z0-9][a-z0-9-]*)?": {
+        "type": "restricted",
+        "description": "작업 문서의 task 번호를 이름 조각 전체(t4)나 하이픈 접두어(t4-fixture)로 쓰지 않습니다."
+    },
+    "phase[0-9]*": {
+        "type": "restricted",
+        "description": "작업 단계 이름(phase, phase2)을 파일 이름에 쓰지 않습니다."
+    },
+    "step[0-9]*": {
+        "type": "restricted",
+        "description": "작업 단계 이름(step, step3)을 파일 이름에 쓰지 않습니다."
+    }
+}

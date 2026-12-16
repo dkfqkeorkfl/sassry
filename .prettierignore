@@ -1,3 +1,6 @@
+# sas-devc가 빌드·패킹해 배치하는 산출물
+harness/common-ts/
+
 target/
 node_modules/
 pnpm-lock.yaml

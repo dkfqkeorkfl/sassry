@@ -1,0 +1,22 @@
+{
+    "rules": [
+        {
+            "tool": "eslint",
+            "plugin": "@sas/eslint-plugin-common-ts",
+            "rule": "prefer-package-imports",
+            "reason": "내부 별칭은 package.json#imports를 우선 권장합니다. 프로젝트에 맞춰 경고·오류·사용 안 함을 선택하세요. 프리셋에서 적용된 설정도 사용할 수 있습니다."
+        },
+        {
+            "tool": "eslint",
+            "plugin": "eslint-plugin-import",
+            "rule": "no-nodejs-modules",
+            "reason": "브라우저·Node 등 실행 환경에 맞춰 Node 내장 모듈의 허용 여부를 설정하세요. 프리셋에서 적용된 설정도 사용할 수 있습니다."
+        },
+        {
+            "tool": "eslint",
+            "plugin": "eslint-plugin-import-x",
+            "rule": "no-nodejs-modules",
+            "reason": "브라우저·Node 등 실행 환경에 맞춰 Node 내장 모듈의 허용 여부를 설정하세요. 프리셋에서 적용된 설정도 사용할 수 있습니다."
+        }
+    ]
+}

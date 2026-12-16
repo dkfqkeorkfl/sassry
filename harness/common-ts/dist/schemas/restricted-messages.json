@@ -1,0 +1,8 @@
+{
+    "rules": [
+        { "provider": "eslint", "rule": "no-restricted-imports" },
+        { "provider": "eslint", "rule": "no-restricted-globals" },
+        { "provider": "eslint", "rule": "no-restricted-syntax" },
+        { "provider": "eslint-plugin-import-x", "rule": "no-restricted-paths" }
+    ]
+}

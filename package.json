@@ -11,10 +11,12 @@
     "lint:staged": "eslint --fix --max-warnings=0 --no-warn-ignored",
     "lint:staged:check": "eslint --max-warnings=0 --no-warn-ignored",
     "secretlint": "secretlint --maskSecrets \"**/*\"",
+    "secretlint:inline-suppression:staged": "common-ts secretlint-inline-suppression check",
     "secretlint:staged": "secretlint --maskSecrets --no-glob --no-gitignore"
   },
   "devDependencies": {
     "@eslint/markdown": "^9.0.0",
+    "@sas/eslint-plugin-common-ts": "file:harness/common-ts",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsonc": "^3.4.2",
