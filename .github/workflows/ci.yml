@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -43,11 +43,11 @@ jobs:
       # sassry 는 GITHUB_WORKSPACE/sassry, cassry 는 형제 GITHUB_WORKSPACE/cassry 로 배치
       # → sassry/Cargo.toml 의 ../cassry·../cassry/derive 가 해석된다.
       - name: Checkout sassry
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: sassry
       - name: Checkout cassry (path dependency, public)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: dkfqkeorkfl/cassry
           path: cassry
