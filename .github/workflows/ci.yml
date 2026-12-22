@@ -1,9 +1,14 @@
-# CI — sassry(leaf) 자체 검증 게이트. parent(sas-bone)와 동일하게 fmt + clippy + build.
-# ⚠️ sassry 는 cassry = { path = "../cassry" }·cassry-derive = { path = "../cassry/derive" }
-#    를 하드 참조하므로 단독 레포에선 빌드가 불가하다. clippy/build 잡은 cassry 를
-#    형제 경로로 함께 체크아웃해 ../cassry 를 충족시킨다(cassry 는 public → 익명 클론 가능).
+# CI — PR/Dependabot 검증 게이트. 부모(sas-bone)·cassry 의 ci.yml 과 같은 기준이다.
+# 로컬 lefthook(pre-commit, pre-push)이 하는 검사를 GitHub 러너에서 다시 돌려 훅을 건너뛴 커밋도
+# 잡는 최종 게이트다(PR·main 강제). 테스트는 현재 문서 테스트뿐이라 CI 에서는 제외한다.
+# 구성: static(워크플로 보안·문법, 비밀값, 포맷, 린트) + rustfmt + clippy·build + cargo-deny.
+# ⚠️ sassry 는 cassry = { path = "../cassry" }·cassry-derive = { path = "../cassry/derive" } 를
+#    경로로 가져오므로 단독 레포에서는 빌드할 수 없다. cassry 를 형제 폴더로 함께 체크아웃해
+#    ../cassry 를 충족시킨다(cassry 는 public → 익명 클론 가능). 형제 폴더는 cassry 의 기본 브랜치다.
+#    cassry 의 의존성이 바뀌면 sassry 의 Cargo.lock 도 다시 만들어야 --locked 가 통과한다.
 #    fmt 는 의존성 해석이 없어 cassry 없이 sassry 소스만 검사한다.
-# 액션은 major 태그로 핀하고 Dependabot 이 추적·bump 한다.
+# 액션은 바뀌지 않는 커밋 해시로 고정하고 dependabot(github-actions)이 갱신한다.
+# https://docs.github.com/en/actions/reference/security/secure-use
 name: CI
 
 on:
@@ -12,61 +17,169 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 최소 권한(읽기 전용).
 permissions:
   contents: read
 
+# PR 은 새 커밋이 올라오면 이전 실행을 취소한다. main push 와 수동 실행은 각각 끝까지 돌린다.
+# 표식 검사가 그 push 의 변경만 보므로, 취소하면 그 구간은 검사되지 않는다.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Rust 와 무관한 검사. 컴파일이 필요 없어 네이티브 의존성 없이 빠르게 끝난다.
+  static:
+    name: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 마지막 단계가 변경 전 커밋과 비교한다.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # 워크플로와 Dependabot 설정의 보안 결함(템플릿 인젝션, 자격 증명 유출, 과도한 권한 등)을 막는다.
+      # 오프라인으로 돌려 토큰이 필요 없고, 지적이 하나라도 있으면 실패한다.
+      # https://docs.zizmor.sh/usage/
+      - name: Workflow security (zizmor)
+        run: pipx run --spec zizmor==1.33.1 zizmor --offline --strict-collection .github
+
+      # 워크플로의 문법과 표현식, run 스크립트(러너의 shellcheck)를 검사한다.
+      # https://github.com/rhysd/actionlint/blob/main/docs/usage.md
+      - name: Workflow syntax (actionlint)
+        run: pipx run --spec actionlint-py==1.7.12.25 actionlint
+
+      # pnpm 버전은 package.json 의 packageManager 를 따른다.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Secret scan
+        run: pnpm run secretlint
+
+      - name: Format check
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint
+
+      # 설정이 sas-devc 공용 정책(text-requirements)을 지키는지 심사한다(check-requirements.mjs).
+      - name: Config requirements
+        run: pnpm run check:requirements
+
+      # 중복 코드(jscpd)는 현황을 보고만 한다. 기존 중복이 남아 있어 실패시키지 않는다(.jscpd.json).
+      - name: Duplicate code
+        run: pnpm run dup:report
+
+      # pre-commit 을 건너뛴 커밋을 잡는다. 검사는 스테이징 영역을 읽으므로, HEAD 만 변경 전
+      # 커밋으로 옮겨 이번 변경 전체를 스테이징 상태로 만든다. 작업 트리를 쓰는 단계 뒤에 둔다.
+      - name: Secretlint inline suppression markers
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE_COMMIT: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          git reset --soft "$BASE_COMMIT"
+          pnpm run secretlint:inline-suppression:staged
+
+  # 포맷 검사 — 컴파일 불요라 네이티브 의존성 없이 빠르게. cassry 체크아웃도 필요 없다.
   fmt:
     name: rustfmt
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          components: rustfmt
-      # fmt 는 의존성 해석 불요 → sassry 소스만 검사(cassry 체크아웃 없이).
-      - run: cargo fmt --all --check
+          persist-credentials: false
+      # 툴체인은 rust-toolchain.toml 이 정하고, 첫 cargo 호출 때 rustup 이 설치한다.
+      - name: Format check
+        run: cargo fmt --all --check
 
+  # 린트 + 빌드 — clippy 가 lib·bin·test 코드까지 컴파일 체크(타입/보로우) + 린트,
+  # 그 뒤 cargo build 로 링크까지 검증.
   clippy-build:
     name: clippy + build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    # 콜드(캐시 미스)에는 cassry 의 rocksdb 소스 빌드가 길다. 캐시 적중 후엔 수 분 내 종료된다.
+    timeout-minutes: 45
     steps:
-      # sassry 는 GITHUB_WORKSPACE/sassry, cassry 는 형제 GITHUB_WORKSPACE/cassry 로 배치
-      # → sassry/Cargo.toml 의 ../cassry·../cassry/derive 가 해석된다.
+      # sassry 는 GITHUB_WORKSPACE/sassry, cassry 는 형제 GITHUB_WORKSPACE/cassry 로 배치해
+      # sassry/Cargo.toml 의 ../cassry·../cassry/derive 가 해석되게 한다.
       - name: Checkout sassry
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: sassry
+          persist-credentials: false
       - name: Checkout cassry (path dependency, public)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: dkfqkeorkfl/cassry
           path: cassry
-      # cassry(rocksdb 등)·sassry(rustls/aws-lc) 네이티브 빌드 툴체인.
+          persist-credentials: false
+      # rocksdb(→librocksdb-sys)·ring·aws-lc 등 네이티브 빌드 툴체인. 없으면 빌드 실패.
       - name: Install native build deps
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             clang libclang-dev cmake libssl-dev pkg-config
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-      - uses: Swatinem/rust-cache@v2
+      # 툴체인은 sassry/rust-toolchain.toml 이 정한다(working-directory 에서 cargo 를 부를 때 적용).
+      # cache-on-failure: 기본값(성공 시만 저장)이면 콜드 런이 실패/타임아웃될 때마다
+      # 캐시가 영영 안 쌓이는 악순환에 빠진다 → 실패해도 저장.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: sassry
-      # clippy 는 sassry 패키지에만 적용(cassry 는 path 의존 → 컴파일만, 린트 대상 아님).
+          cache-on-failure: true
+      # --locked: Cargo.lock 이 어긋나면 갱신하지 않고 실패한다.
+      # clippy 는 sassry 패키지에만 적용한다(cassry 는 경로 의존이라 컴파일만 하고 린트 대상이 아니다).
       - name: Clippy (deny warnings)
         working-directory: sassry
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Build
         working-directory: sassry
-        run: cargo build
+        run: cargo build --locked
+
+  # 의존성 검사(deny.toml) — 라이선스·금지 목록·출처는 막고, 취약점(advisories)은 알리기만 한다.
+  # cargo-deny 는 매니페스트 옆의 deny.toml 을 읽는다. cassry 는 경로 의존이라 형제 폴더로 함께 둔다.
+  deny:
+    name: cargo-deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout sassry
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sassry
+          persist-credentials: false
+      - name: Checkout cassry (path dependency, public)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dkfqkeorkfl/cassry
+          path: cassry
+          persist-credentials: false
+      - name: Licenses, bans, sources
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: ./sassry/Cargo.toml
+          command: check licenses bans sources
+      # 취약점 검사는 CI 를 막지 않는다. 새 취약점은 알림으로 보고, 정리가 끝나면
+      # continue-on-error 를 지워 게이트로 올린다.
+      - name: Advisories (non-blocking)
+        continue-on-error: true
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: ./sassry/Cargo.toml
+          command: check advisories
