@@ -3,7 +3,7 @@
 # https://embarkstudios.github.io/cargo-deny/
 #
 # sassry 는 ../cassry·../cassry/derive 를 경로 의존으로 가져오므로 cassry 를 형제 폴더에 두고 검사한다.
-# cassry 의 deny.toml 과 같은 기준이며, sassry 자체 크레이트의 라이선스 예외만 더 있다.
+# cassry 의 deny.toml 과 같은 기준이다.
 
 [graph]
 targets = ["x86_64-unknown-linux-gnu"]
@@ -34,30 +34,9 @@ allow = [
   "Zlib",
 ]
 
-# sassry 는 publish = false 라 private 으로 보고 라이선스 검사에서 뺀다.
-# 경로 의존인 cassry, cassry-derive 는 license 도 publish = false 도 선언하지 않아 private.ignore 가
-# 통하지 않는다. 크레이트별로만 사유를 부여한다.
-# 두 크레이트가 publish = false 를 선언하면 아래 항목들을 지운다.
+# sassry, cassry, cassry-derive 는 모두 publish = false 라 private 으로 보고 라이선스 검사에서 뺀다.
 [licenses.private]
 ignore = true
-
-[[licenses.clarify]]
-crate = "cassry"
-expression = "LicenseRef-Internal"
-license-files = []
-
-[[licenses.clarify]]
-crate = "cassry-derive"
-expression = "LicenseRef-Internal"
-license-files = []
-
-[[licenses.exceptions]]
-crate = "cassry"
-allow = ["LicenseRef-Internal"]
-
-[[licenses.exceptions]]
-crate = "cassry-derive"
-allow = ["LicenseRef-Internal"]
 
 [bans]
 # 같은 크레이트의 여러 버전이 섞이는 건 직접 의존이 각자 올리므로 막지 않고 알리기만 한다.
