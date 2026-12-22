@@ -1,0 +1,7 @@
+# 훅·CI·devcontainer가 같은 컴파일러를 쓰도록 툴체인을 고정한다.
+# 올릴 때는 channel 만 바꾸고 로컬에서 clippy 를 먼저 돌려 새 경고가 없는지 확인한다.
+# https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
