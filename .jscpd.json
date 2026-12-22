@@ -1,0 +1,10 @@
+{
+  "path": ["."],
+  "pattern": "src/**/*.rs",
+  "format": ["rust"],
+  "minTokens": 50,
+  "minLines": 5,
+  "ignore": ["**/target/**", "**/tests/**"],
+  "reporters": ["console", "json"],
+  "output": "logs/jscpd"
+}
