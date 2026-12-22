@@ -39,7 +39,9 @@ packages/react-devtools-shell/dist
 packages/react-devtools-timeline/dist
 
 target/
-Cargo.lock
+
+# jscpd 중복 보고서
+logs/
 
 # claude-mem local runtime state (db, chroma index, pid/lock) — not authored
 .claude-mem/

@@ -5,6 +5,9 @@
   "description": "Rust library; Node packages provide git hooks and checks for non-Rust files",
   "type": "module",
   "scripts": {
+    "check:requirements": "node check-requirements.mjs",
+    "dup:report": "jscpd --config .jscpd.json",
+    "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:staged": "prettier --write --ignore-unknown",
     "lint": "eslint . --max-warnings=0",
@@ -20,6 +23,7 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsonc": "^3.4.2",
+    "jscpd": "5.4.3",
     "lefthook": "^2.3.2",
     "prettier": "^3.9.6",
     "prettier-plugin-packagejson": "^3.1.0",

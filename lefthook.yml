@@ -57,18 +57,8 @@ commit-msg:
     - run: pnpm run secretlint:inline-suppression:staged
 
 pre-push:
-  piped: true
+  # run 작업은 푸시할 변경 파일이 없으면 건너뛴다. 검사가 항상 돌도록 script 작업으로 둔다.
+  # 검사 목록은 .lefthook/pre-push/verify.sh 에 있다.
   jobs:
-    - name: format-check-rust
-      run: cargo fmt --all --check
-    - name: clippy
-      run: cargo clippy --all-targets -- -D warnings
-    - name: format-check
-      run: pnpm run format:check
-    - name: lint
-      run: pnpm run lint
-    - name: secretlint
-      run: pnpm run secretlint
-    - name: test
-      run: |
-        cargo test
+    - script: verify.sh
+      runner: sh
